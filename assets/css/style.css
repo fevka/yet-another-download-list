@@ -1,0 +1,28 @@
+.yadl-container { width: 100%; margin: 20px 0; }
+.yadl-toolbar { display: flex; gap: 10px; margin-bottom: 20px; padding: 10px; background: #f9f9f9; border: 1px solid #eee; border-radius: 8px; }
+.yadl-search-box { position: relative; flex: 2; }
+.yadl-search-box input { width: 100% !important; padding: 8px 8px 8px 35px !important; border: 1px solid #ddd !important; border-radius: 5px !important; }
+.yadl-search-box .dashicons { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: #999; }
+.yadl-filter-box select { width: 100% !important; height: 38px !important; border: 1px solid #ddd !important; border-radius: 5px !important; }
+
+/* TEMA 1: MODERN */
+.yadl-theme-modern-card .yadl-card { display: flex; align-items: center; padding: 15px 20px; background: #fff; margin-bottom: 10px; border: 1px solid #eee; border-radius: 8px; transition: var(--yadl-anim); box-shadow: 0 4px 6px rgba(0,0,0,var(--yadl-shadow)); }
+.yadl-theme-modern-card .yadl-card:hover { transform: translateY(-2px); box-shadow: 0 8px 15px rgba(0,0,0,0.1); border-color: var(--yadl-primary); }
+.yadl-theme-modern-card .yadl-icon-area { width: 45px; height: 45px; background: #f0f0f0; color: var(--yadl-primary); border-radius: 10px; display: flex; align-items: center; justify-content: center; margin-right: 15px; }
+
+/* TEMA 2: MINIMAL */
+.yadl-theme-minimal-list .yadl-card { display: flex; align-items: center; padding: 10px 0; border-bottom: 1px solid #eee; transition: var(--yadl-anim); }
+.yadl-theme-minimal-list .yadl-card:hover { padding-left: 8px; background: #fafafa; }
+.yadl-theme-minimal-list .yadl-icon-area { color: var(--yadl-primary); margin-right: 10px; }
+
+/* TEMA 3: TABLE */
+.yadl-theme-table-style .yadl-card { display: flex; align-items: center; padding: 8px 15px; border: 1px solid #ddd; margin-bottom: -1px; }
+.yadl-theme-table-style .yadl-icon-area { display: none; }
+
+.yadl-content-area { flex: 1; }
+.yadl-title { margin: 0 0 4px 0 !important; font-size: 16px !important; font-weight: 600 !important; }
+.yadl-meta { font-size: 12px; color: #888; }
+.yadl-modern-btn { display: inline-block; padding: 8px 16px; background: var(--yadl-primary) !important; color: var(--yadl-btn-text) !important; text-decoration: none !important; border-radius: 5px; font-weight: 600; transition: var(--yadl-anim); }
+.yadl-modern-btn:hover { background: var(--yadl-hover) !important; }
+
+@media (max-width: 600px) { .yadl-card { flex-direction: column; text-align: center; } .yadl-icon-area { margin-bottom: 10px; } .yadl-modern-btn { width: 100%; margin-top: 10px; } }
