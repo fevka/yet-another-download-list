@@ -1,6 +1,6 @@
 <?php
 /**
- * Admin File Manager (Unified + Filter)
+ * Admin File Manager (Unified & Modern)
  * @package Yet_Another_Download_List
  */
 
@@ -8,17 +8,25 @@ defined('ABSPATH') || exit;
 
 class YADL_Admin {
     public static function init() {
+        // Menü ve Scriptler
         add_action('admin_menu', array(__CLASS__, 'register_menus'));
         add_action('admin_enqueue_scripts', array(__CLASS__, 'enqueue_assets'));
         
-        // AJAX Handlers
+        // AJAX İşleyiciler
         add_action('wp_ajax_yadl_fetch_files', array(__CLASS__, 'ajax_fetch_files'));
         add_action('wp_ajax_yadl_delete_files', array(__CLASS__, 'ajax_delete_files'));
         add_action('wp_ajax_yadl_quick_save', array(__CLASS__, 'ajax_quick_save'));
         add_action('wp_ajax_yadl_add_file', array(__CLASS__, 'ajax_add_file'));
+        
+        // YENİ: Alt Kategorileri Getir
+        add_action('wp_ajax_yadl_get_subcats', array(__CLASS__, 'ajax_get_subcats'));
     }
 
+    /**
+     * Menüleri Kayıt Et
+     */
     public static function register_menus() {
+        // Ana Menü: YADL Files (Modern Manager)
         add_menu_page(
             __('YADL Files', 'yet-another-download-list'),
             __('YADL Files', 'yet-another-download-list'),
@@ -29,6 +37,7 @@ class YADL_Admin {
             25
         );
 
+        // Alt Menü: Kategoriler
         add_submenu_page(
             'yadl-manager',
             __('Categories', 'yet-another-download-list'),
@@ -36,10 +45,27 @@ class YADL_Admin {
             'manage_categories',
             'edit-tags.php?taxonomy=yadl_category&post_type=yadl_download'
         );
+        
+        // Alt Menü: Ayarlar
+        add_submenu_page(
+            'yadl-manager',
+            __('Settings', 'yet-another-download-list'),
+            __('Settings', 'yet-another-download-list'),
+            'manage_options',
+            'yadl-settings',
+            array('YADL_Settings', 'render_page')
+        );
     }
 
+    /**
+     * Script ve Stil Dosyaları
+     */
     public static function enqueue_assets($hook) {
+        // Sadece kendi sayfalarımızda çalışsın
         if (strpos($hook, 'yadl') === false && strpos($hook, 'edit-tags.php') === false) return;
+
+        // Google Fonts: Roboto
+        wp_enqueue_style('yadl-google-fonts', 'https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap', array(), null);
 
         wp_enqueue_media();
         wp_enqueue_style('yadl-admin-css', YADL_URL . 'assets/css/admin.css', array(), YADL_VERSION);
@@ -56,7 +82,7 @@ class YADL_Admin {
     }
 
     /**
-     * ANA EKRAN: FILE MANAGER
+     * ANA EKRAN: FILE MANAGER ARAYÜZÜ
      */
     public static function render_manager_page() {
         ?>
@@ -73,19 +99,24 @@ class YADL_Admin {
                         <button type="button" class="yadl-view-btn" data-view="list" title="List View"><span class="dashicons dashicons-list-view"></span></button>
                     </div>
 
-                    <div class="yadl-filter-wrap">
+                    <div class="yadl-filter-wrap" style="display:flex; gap:10px;">
                         <?php 
+                        // 1. Ana Kategori Seçimi (Sadece Parent'lar)
                         wp_dropdown_categories(array(
                             'taxonomy' => 'yadl_category',
-                            'name' => 'yadl-filter-cat',
-                            'id' => 'yadl-filter-cat',
-                            'show_option_all' => __('All Categories', 'yet-another-download-list'),
-                            'hierarchical' => true, // Ağaç yapısı (girintili) için zorunlu
+                            'name' => 'yadl-filter-parent',
+                            'id' => 'yadl-filter-parent',
+                            'show_option_all' => __('All Main Categories', 'yet-another-download-list'),
+                            'parent' => 0, // Sadece Ana Kategoriler
                             'hide_empty' => false,
                             'class' => 'yadl-input-select',
                             'value_field' => 'term_id'
                         )); 
                         ?>
+
+                        <select id="yadl-filter-sub" class="yadl-input-select" style="display:none; width: auto; min-width:150px;">
+                            <option value="0"><?php _e('All Subcategories', 'yet-another-download-list'); ?></option>
+                        </select>
                     </div>
 
                     <div class="yadl-bulk-actions" style="display:none;">
@@ -137,7 +168,7 @@ class YADL_Admin {
                                     </div>
                                     <div class="yadl-form-group">
                                         <label><?php _e('File Language', 'yet-another-download-list'); ?></label>
-                                        <input type="text" id="new_file_lang" class="yadl-input" placeholder="Ex: English">
+                                        <input type="text" id="new_file_lang" class="yadl-input" placeholder="<?php esc_attr_e('Ex: English', 'yet-another-download-list'); ?>">
                                     </div>
                                 </div>
                             </div>
@@ -172,7 +203,10 @@ class YADL_Admin {
                         </div>
                         <div class="yadl-form-group">
                             <label><?php _e('File URL', 'yet-another-download-list'); ?></label>
-                            <input type="text" id="qe_url" class="yadl-input">
+                            <div class="yadl-upload-group">
+                                <input type="text" id="qe_url" class="yadl-input">
+                                <button type="button" class="button" id="yadl_upload_btn_edit"><span class="dashicons dashicons-cloud-upload"></span></button>
+                            </div>
                         </div>
                     </div>
                     <div class="yadl-modal-footer">
@@ -183,6 +217,21 @@ class YADL_Admin {
             </div>
 
         </div>
+        <script>
+        // Edit ve New butonları için medya yükleyicisi
+        jQuery(document).ready(function($){
+            function openMedia(targetInput) {
+                var frame = wp.media({ title: '<?php _e("Select File", "yet-another-download-list"); ?>', button: { text: '<?php _e("Use File", "yet-another-download-list"); ?>' }, multiple: false });
+                frame.on('select', function() {
+                    var attachment = frame.state().get('selection').first().toJSON();
+                    $(targetInput).val(attachment.url);
+                });
+                frame.open();
+            }
+            $('#yadl_upload_btn_edit').click(function(e){ e.preventDefault(); openMedia('#qe_url'); });
+            $('#yadl_upload_btn_new').click(function(e){ e.preventDefault(); openMedia('#new_file_url'); });
+        });
+        </script>
         <?php
     }
 
@@ -217,20 +266,23 @@ class YADL_Admin {
         $cat = isset($_POST['category']) ? intval($_POST['category']) : 0;
         
         $args = array(
-            'post_type' => 'yadl_download', 'posts_per_page' => 12, 'paged' => $paged,
-            'post_status' => 'publish', 'orderby' => 'date', 'order' => 'DESC'
+            'post_type' => 'yadl_download', 
+            'posts_per_page' => 12, 
+            'paged' => $paged,
+            'post_status' => 'publish', 
+            'orderby' => 'date', 
+            'order' => 'DESC'
         );
         
         if ($search) $args['s'] = $search;
         
-        // FİLTRELEME MANTIĞI EKLENDİ
         if ($cat > 0) {
             $args['tax_query'] = array(
                 array(
                     'taxonomy' => 'yadl_category',
                     'field' => 'term_id',
                     'terms' => $cat,
-                    'include_children' => true // Alt kategorileri de dahil et
+                    'include_children' => true
                 )
             );
         }
@@ -290,6 +342,34 @@ class YADL_Admin {
         update_post_meta($pid, '_yadl_file_lang', sanitize_text_field($_POST['lang']));
         if(isset($_POST['cat'])) wp_set_post_terms($pid, array((int)$_POST['cat']), 'yadl_category');
         wp_send_json_success();
+    }
+
+    /**
+     * YENİ: Alt Kategorileri Getiren AJAX Fonksiyonu
+     */
+    public static function ajax_get_subcats() {
+        check_ajax_referer('yadl_manager_nonce', 'security');
+        
+        $parent_id = intval($_POST['parent_id']);
+        $terms = get_terms(array(
+            'taxonomy' => 'yadl_category',
+            'parent'   => $parent_id,
+            'hide_empty' => false
+        ));
+
+        // Varsayılan seçenek
+        $html = '<option value="0">' . __('All Subcategories', 'yet-another-download-list') . '</option>';
+        
+        if (!empty($terms) && !is_wp_error($terms)) {
+            foreach ($terms as $term) {
+                $html .= '<option value="' . $term->term_id . '">' . $term->name . '</option>';
+            }
+            // Başarılı ve terim var
+            wp_send_json_success(array('html' => $html, 'has_terms' => true));
+        } else {
+            // Başarılı ama alt kategori yok
+            wp_send_json_success(array('html' => '', 'has_terms' => false));
+        }
     }
 }
 YADL_Admin::init();

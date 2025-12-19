@@ -1,3 +1,2 @@
-Temp Mesage Created
-....
->Log True
+<?php
+// Silence is golden.
