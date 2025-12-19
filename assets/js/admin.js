@@ -16,7 +16,7 @@ jQuery(document).ready(function($) {
         return false;
     });
 
-    // --- 2. DİNAMİK TEMA AYARLARI (BASİTLEŞTİRİLDİ) ---
+    // --- 2. DİNAMİK TEMA AYARLARI ---
     function updateThemeOptions() {
         var selectedTheme = $('#yadl_theme_selector').val();
         var targetClass = '';
@@ -28,7 +28,6 @@ jQuery(document).ready(function($) {
 
         // 1. Önce tüm dinamik satırları gizle
         var $container = $('#yadl-dynamic-settings-container');
-        // Hem inputları hem de başlıkları (.yadl-dynamic-field) içeren tüm satırları (tr) gizle
         $container.find('.yadl-dynamic-field').closest('tr').hide();
 
         // 2. Sadece seçilen sınıfı taşıyan satırları göster
@@ -55,12 +54,24 @@ jQuery(document).ready(function($) {
         frame.open();
     });
 
-    // --- 4. SIRALAMA GÜVENLİK ---
-    if ($('body.post-type-yadl_download .wp-list-table tbody').length) {
-        $('body.post-type-yadl_download .wp-list-table tbody').sortable({
+    // --- 4. SIRALAMA (SORTABLE) DÜZELTMESİ ---
+    // Sadece "Dosyalar" sayfasında (edit.php) çalışsın. 
+    // "Kategoriler" sayfasında (edit-tags.php) ÇALIŞMASIN.
+    if ($('body.post-type-yadl_download.edit-php .wp-list-table tbody').length) {
+        $('body.post-type-yadl_download.edit-php .wp-list-table tbody').sortable({
+            // Sürükleme sırasında satır genişliklerinin bozulmaması için helper
+            helper: function(e, ui) {
+                ui.children().each(function() {
+                    $(this).width($(this).width());
+                });
+                return ui;
+            },
+            // Kod blokları, inputlar ve linkler üzerinde sürüklemeyi iptal et (Metin seçimine izin ver)
+            cancel: 'a, button, input, textarea, code', 
+            
             update: function(event, ui) {
                 var order = [];
-                $('body.post-type-yadl_download .wp-list-table tbody tr').each(function() {
+                $('body.post-type-yadl_download.edit-php .wp-list-table tbody tr').each(function() {
                     var id = $(this).attr('id');
                     if(id) {
                         order.push(id.replace('post-', ''));

@@ -1,16 +1,84 @@
 /* --- GENEL MİMARİ --- */
 .yadl-admin-page-wrap { 
     margin-top: 20px; 
-    max-width: 960px; 
+    max-width: 980px; 
 }
 
-/* Kart Yapısı - Daha Düz ve Sade */
-.yadl-card, .yadl-settings-wrap { 
+/* KART VE KUTU YAPISI (Ortak) */
+.yadl-card, 
+.yadl-settings-wrap { 
     background: #fff; 
     border: 1px solid #dcdcde; 
     border-radius: 4px; 
     padding: 20px; 
-    box-shadow: none; 
+    box-shadow: none; /* Minimalist: Gölge yok */
+    box-sizing: border-box;
+}
+
+/* --- YENİ DOSYA EKLEME SAYFASI (GRID SİSTEMİ) --- */
+.yadl-grid-layout { 
+    display: flex; 
+    gap: 20px; 
+    margin-top: 20px; 
+    align-items: flex-start; /* Kartların tepeden hizalanması için */
+}
+
+.yadl-main-content { 
+    flex: 2; /* Sol taraf geniş */
+    min-width: 0; 
+}
+
+.yadl-side-content { 
+    flex: 1; /* Sağ taraf dar */
+    min-width: 280px; 
+}
+
+/* Form Satırları */
+.yadl-field-row { 
+    margin-bottom: 20px; 
+}
+
+.yadl-field-row:last-child {
+    margin-bottom: 0;
+}
+
+.yadl-field-row label { 
+    display: block; 
+    font-weight: 600; 
+    margin-bottom: 8px; 
+    font-size: 13px; 
+    color: #1d2327; 
+}
+
+/* Dosya Yükleme Alanı */
+.yadl-upload-group { 
+    display: flex; 
+    gap: 10px; 
+}
+
+.yadl-upload-group input { 
+    background-color: #f6f7f7 !important; 
+    cursor: default; 
+}
+
+.yadl-upload-group .button { 
+    height: 36px !important; 
+    line-height: 34px !important;
+}
+
+/* Yayınla Butonu Alanı */
+.yadl-action-row { 
+    margin-top: 20px; 
+    padding-top: 15px; 
+    border-top: 1px solid #eee; 
+    text-align: right; 
+}
+
+.yadl-submit-btn {
+    width: 100%; /* Buton paneli kaplasın */
+    justify-content: center;
+    height: 36px !important;
+    font-size: 14px !important;
 }
 
 /* --- AYARLAR SAYFASI (MINIMALIST) --- */
@@ -28,7 +96,7 @@
 .yadl-tab-content.active { display: block; animation: fadeEffect 0.2s ease-in; }
 @keyframes fadeEffect { from { opacity: 0; } to { opacity: 1; } }
 
-/* --- FORM ELEMANLARI --- */
+/* --- FORM ELEMANLARI (GENEL) --- */
 /* Tablo Hücreleri */
 .form-table th { 
     width: 200px; 
@@ -44,29 +112,40 @@
     vertical-align: middle;
 }
 
-/* Inputlar */
+/* Inputlar - Zarif ve İnce */
 .yadl-input, 
 .yadl-input-select,
-.regular-text { 
-    height: 32px !important; 
+.regular-text,
+.yadl-minimal-form input[type="text"],
+.yadl-select-full { 
+    height: 36px !important; /* Yükseklik standardı */
     border-radius: 3px !important; 
     border-color: #ccc !important; 
     font-size: 13px !important;
     color: #444 !important;
     box-shadow: none !important;
+    width: 100%; /* Kart içinde tam genişlik */
+    box-sizing: border-box;
 }
 
 .yadl-input:focus, 
-.yadl-input-select:focus {
+.yadl-input-select:focus,
+.yadl-minimal-form input[type="text"]:focus {
     border-color: #2271b1 !important;
     box-shadow: 0 0 0 1px #2271b1 !important;
+    outline: none;
+}
+
+/* Ayarlar sayfasındaki renk seçici vb. için genişlik ayarı */
+.form-table .regular-text {
+    width: 25em; /* Ayarlar tablosunda çok geniş olmasın */
 }
 
 .small-text.yadl-input {
     width: 70px !important;
 }
 
-/* --- YENİ KATEGORİ BAŞLIKLARI (UPPERCASE & AYIRICI) --- */
+/* --- KATEGORİ BAŞLIKLARI --- */
 .yadl-section-heading-wrap {
     margin: 30px 0 10px 0;
     padding-bottom: 8px;
@@ -75,20 +154,20 @@
 }
 
 .yadl-section-heading-wrap:first-child {
-    margin-top: 10px; /* İlk eleman ise üst boşluğu azalt */
+    margin-top: 10px;
 }
 
 .yadl-section-title {
-    font-size: 11px;      /* Daha ufak */
+    font-size: 11px;
     font-weight: 700;     
     color: #1d2327;       
     margin: 0;
     padding: 0;
-    text-transform: uppercase; /* İSTEK: BÜYÜK HARF */
+    text-transform: uppercase;
     letter-spacing: 0.5px;
 }
 
-/* --- YAN NOT ALANI (Dropdown Yanı) --- */
+/* --- YAN NOT ALANI --- */
 .yadl-inline-notice {
     margin-left: 15px;
     font-size: 12px;
@@ -122,9 +201,28 @@ input:checked + .slider:before { transform: translateX(16px); }
     vertical-align: middle;
 }
 
+/* Ayarlar Kaydet Buton Alanı */
 .yadl-submit-area { 
     margin-top: 20px; 
     padding-top: 15px; 
     border-top: 1px solid #f0f0f0; 
     text-align: right; 
+}
+
+/* --- RESPONSIVE --- */
+@media (max-width: 782px) {
+    .yadl-grid-layout {
+        flex-direction: column;
+    }
+    .yadl-side-content {
+        width: 100%;
+    }
+    .form-table th {
+        width: auto;
+        display: block;
+        padding-bottom: 5px;
+    }
+    .form-table .regular-text {
+        width: 100%;
+    }
 }
