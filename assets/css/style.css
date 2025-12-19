@@ -1,28 +1,162 @@
-.yadl-container { width: 100%; margin: 20px 0; }
-.yadl-toolbar { display: flex; gap: 10px; margin-bottom: 20px; padding: 10px; background: #f9f9f9; border: 1px solid #eee; border-radius: 8px; }
-.yadl-search-box { position: relative; flex: 2; }
-.yadl-search-box input { width: 100% !important; padding: 8px 8px 8px 35px !important; border: 1px solid #ddd !important; border-radius: 5px !important; }
-.yadl-search-box .dashicons { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: #999; }
-.yadl-filter-box select { width: 100% !important; height: 38px !important; border: 1px solid #ddd !important; border-radius: 5px !important; }
+/* --- GENEL AYARLAR --- */
+.yadl-container { 
+    width: 100%; 
+    margin: 20px 0; 
+    font-family: inherit;
+    box-sizing: border-box;
+}
 
-/* TEMA 1: MODERN */
-.yadl-theme-modern-card .yadl-card { display: flex; align-items: center; padding: 15px 20px; background: #fff; margin-bottom: 10px; border: 1px solid #eee; border-radius: 8px; transition: var(--yadl-anim); box-shadow: 0 4px 6px rgba(0,0,0,var(--yadl-shadow)); }
-.yadl-theme-modern-card .yadl-card:hover { transform: translateY(-2px); box-shadow: 0 8px 15px rgba(0,0,0,0.1); border-color: var(--yadl-primary); }
-.yadl-theme-modern-card .yadl-icon-area { width: 45px; height: 45px; background: #f0f0f0; color: var(--yadl-primary); border-radius: 10px; display: flex; align-items: center; justify-content: center; margin-right: 15px; }
+.yadl-container * {
+    box-sizing: border-box;
+}
 
-/* TEMA 2: MINIMAL */
-.yadl-theme-minimal-list .yadl-card { display: flex; align-items: center; padding: 10px 0; border-bottom: 1px solid #eee; transition: var(--yadl-anim); }
-.yadl-theme-minimal-list .yadl-card:hover { padding-left: 8px; background: #fafafa; }
-.yadl-theme-minimal-list .yadl-icon-area { color: var(--yadl-primary); margin-right: 10px; }
+/* --- TOOLBAR (FLEX SİSTEMİ) --- */
+.yadl-toolbar { 
+    display: flex;         
+    flex-wrap: nowrap;     
+    gap: 15px;             
+    padding: 20px; 
+    background: #f8f9fa; 
+    border: 1px solid #e2e8f0; 
+    border-radius: 12px; 
+    align-items: center;   
+    margin-bottom: 40px;   /* GÜNCELLENDİ: Liste ile arayı açmak için boşluk artırıldı */
+}
 
-/* TEMA 3: TABLE */
-.yadl-theme-table-style .yadl-card { display: flex; align-items: center; padding: 8px 15px; border: 1px solid #ddd; margin-bottom: -1px; }
-.yadl-theme-table-style .yadl-icon-area { display: none; }
+/* Filtre grubunu sanal olarak kaldır */
+.yadl-filter-group {
+    display: contents; 
+}
 
+/* --- ARAMA VE FİLTRE KUTULARI --- */
+.yadl-search-box,
+.yadl-filter-group select {
+    flex: 1;              
+    min-width: 0;         
+    width: 100%;          
+}
+
+/* Arama Kutusu İç Yapısı */
+.yadl-search-box { 
+    position: relative; 
+    display: flex;       
+    align-items: center;
+}
+
+/* Input ve Select Görsel Stilleri */
+.yadl-search-box input, 
+.yadl-filter-group select { 
+    width: 100% !important; 
+    height: 50px !important;      
+    line-height: 50px !important; 
+    padding: 0 15px !important;
+    margin: 0 !important;
+    border: 1px solid #cbd5e1 !important; 
+    border-radius: 8px !important; 
+    font-size: 14px !important;
+    background: #fff !important;
+    color: #334155 !important;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.05) !important;
+    outline: none !important;
+    appearance: none;
+    -webkit-appearance: none;
+    transition: border-color 0.2s ease;
+}
+
+/* Arama kutusu için sol boşluk */
+.yadl-search-box input {
+    padding-left: 45px !important; 
+}
+
+/* Select kutusu ok işareti */
+.yadl-filter-group select {
+    background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23334155%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E");
+    background-repeat: no-repeat;
+    background-position: right 15px top 50%;
+    background-size: 10px auto;
+    padding-right: 30px !important;
+}
+
+.yadl-search-box input:focus,
+.yadl-filter-group select:focus {
+    border-color: var(--yadl-primary) !important;
+}
+
+/* Arama İkonu */
+.yadl-search-box i,
+.yadl-search-box .dashicons { 
+    position: absolute; 
+    left: 15px; 
+    top: 50%; 
+    transform: translateY(-50%);
+    z-index: 2;
+    color: #94a3b8; 
+    font-size: 16px;
+    line-height: 1;
+    pointer-events: none; 
+}
+
+/* --- KART GEÇİŞLERİ --- */
+.yadl-card { transition: var(--yadl-anim); }
+
+/* --- ORTAK ELEMENTLER --- */
+.yadl-title { margin: 0 0 5px 0; font-size: var(--yadl-font-size) !important; font-weight: 600; color: #333; }
 .yadl-content-area { flex: 1; }
-.yadl-title { margin: 0 0 4px 0 !important; font-size: 16px !important; font-weight: 600 !important; }
-.yadl-meta { font-size: 12px; color: #888; }
-.yadl-modern-btn { display: inline-block; padding: 8px 16px; background: var(--yadl-primary) !important; color: var(--yadl-btn-text) !important; text-decoration: none !important; border-radius: 5px; font-weight: 600; transition: var(--yadl-anim); }
-.yadl-modern-btn:hover { background: var(--yadl-hover) !important; }
+.yadl-meta { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #777; }
+.yadl-badge { background: #eee; padding: 2px 6px; border-radius: 4px; font-weight: bold; font-size: 11px; color: #555; }
 
-@media (max-width: 600px) { .yadl-card { flex-direction: column; text-align: center; } .yadl-icon-area { margin-bottom: 10px; } .yadl-modern-btn { width: 100%; margin-top: 10px; } }
+/* Buton Stili */
+.yadl-modern-btn { 
+    display: inline-block; 
+    padding: var(--yadl-padding) !important; 
+    background: var(--yadl-primary) !important; 
+    color: var(--yadl-btn-text) !important; 
+    text-decoration: none !important; 
+    border-radius: var(--yadl-radius) !important; 
+    font-weight: 600; text-align: center;
+    border: 1px solid transparent !important;
+    transition: var(--yadl-anim);
+    white-space: nowrap;
+}
+.yadl-modern-btn:hover { 
+    background: var(--yadl-hover) !important; 
+    color: var(--yadl-btn-hover-text) !important; 
+    transform: translateY(-1px);
+}
+
+/* --- TEMALAR --- */
+/* Modern Kart */
+.yadl-theme-modern-card .yadl-card { display: flex; align-items: center; padding: 20px; background: #fff; margin-bottom: 15px; border: 1px solid #eee; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,var(--yadl-shadow)); }
+.yadl-theme-modern-card .yadl-card:hover { transform: translateY(-3px); border-color: var(--yadl-primary) !important; }
+.yadl-theme-modern-card .yadl-icon-area { width: 50px; height: 50px; background: #f1f1f1; color: var(--yadl-primary) !important; border-radius: 10px; display: flex; align-items: center; justify-content: center; margin-right: 20px; font-size: 24px; }
+
+/* Minimal Liste */
+.yadl-theme-minimal-list .yadl-card { display: flex; align-items: center; padding: 12px 15px; background: #fff; border-bottom: 1px solid #f0f0f0; margin-bottom: 0; }
+.yadl-theme-minimal-list .yadl-card:hover { background-color: #fcfcfc; padding-left: 20px; }
+.yadl-theme-minimal-list .yadl-icon-area { color: var(--yadl-primary) !important; margin-right: 15px; font-size: 20px; width: 30px; text-align: center; }
+.yadl-theme-minimal-list .yadl-modern-btn { background: transparent !important; color: var(--yadl-primary) !important; border: var(--yadl-border) solid var(--yadl-primary) !important; }
+.yadl-theme-minimal-list .yadl-modern-btn:hover { background: var(--yadl-primary) !important; color: #fff !important; }
+
+/* Tablo Stil */
+.yadl-theme-table-style .yadl-list-wrapper { border: 1px solid #ddd; border-radius: 4px; overflow: hidden; }
+.yadl-theme-table-style .yadl-card { display: grid; grid-template-columns: 40px 1fr auto; align-items: center; padding: 10px 15px; background: #fff; border-bottom: 1px solid #eee; margin: 0; }
+.yadl-theme-table-style .yadl-card:last-child { border-bottom: none; }
+.yadl-theme-table-style .yadl-card:nth-child(even) { background-color: #fafafa; }
+.yadl-theme-table-style .yadl-icon-area { font-size: 18px; color: #666; }
+.yadl-theme-table-style .yadl-title { margin: 0 !important; }
+
+/* --- RESPONSIVE --- */
+@media (max-width: 768px) {
+    .yadl-toolbar { 
+        flex-wrap: wrap; 
+    }
+    .yadl-search-box,
+    .yadl-filter-group select {
+        flex: 0 0 100%;
+        width: 100% !important;
+    }
+    .yadl-card { flex-direction: column; text-align: center; }
+    .yadl-theme-table-style .yadl-card { display: flex; flex-direction: column; }
+    .yadl-icon-area { margin: 0 0 10px 0; }
+    .yadl-modern-btn { width: 100%; margin-top: 10px; }
+}

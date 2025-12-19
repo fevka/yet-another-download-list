@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name: Yet Another Download List
- * Description: Profesyonel, Sıfır Çöp Kayıt, Modern Temalı Dosya Yöneticisi.
+ * Description: Professional, Zero Bloat, Modern Themed File Manager.
  * Version: 1.1.0
  * Text Domain: yet-another-download-list
  */

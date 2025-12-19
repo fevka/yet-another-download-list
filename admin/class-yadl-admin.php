@@ -1,5 +1,11 @@
 <?php
+/**
+ * Admin File Add Page Management
+ * @package Yet_Another_Download_List
+ */
+
 defined('ABSPATH') || exit;
+
 class YADL_Admin {
     public static function init() {
         add_action('admin_menu', array(__CLASS__, 'modify_menu'), 999);
@@ -7,11 +13,12 @@ class YADL_Admin {
         add_action('admin_post_yadl_save_file', array(__CLASS__, 'handle_save'));
         add_action('wp_ajax_yadl_update_order', array(__CLASS__, 'update_order'));
         add_action('restrict_manage_posts', array(__CLASS__, 'add_list_filter'));
+        add_action('parse_query', array(__CLASS__, 'handle_filter_logic'));
     }
 
     public static function modify_menu() {
         remove_submenu_page('edit.php?post_type=yadl_download', 'post-new.php?post_type=yadl_download');
-        add_submenu_page('edit.php?post_type=yadl_download', 'Yeni Dosya Ekle', 'Yeni Dosya Ekle', 'manage_options', 'yadl-add-new', array(__CLASS__, 'render_add_page'));
+        add_submenu_page('edit.php?post_type=yadl_download', 'Add New File', 'Add New File', 'manage_options', 'yadl-add-new', array(__CLASS__, 'render_add_page'));
     }
 
     public static function enqueue_assets($hook) {
@@ -24,26 +31,106 @@ class YADL_Admin {
     public static function add_list_filter() {
         global $typenow;
         if ($typenow === 'yadl_download') {
-            wp_dropdown_categories(array('show_option_all'=>'Tüm Kategoriler','taxonomy'=>'yadl_category','name'=>'yadl_category','value_field'=>'slug','selected'=>$_GET['yadl_category']??''));
+            $parent_slug = isset($_GET['yadl_parent_filter']) ? $_GET['yadl_parent_filter'] : '';
+
+            // 1. Ana Kategori Dropdown (Sadece Parent=0)
+            wp_dropdown_categories(array(
+                'show_option_all' => 'All Main Categories',
+                'taxonomy'        => 'yadl_category',
+                'name'            => 'yadl_parent_filter', // Özel isim
+                'value_field'     => 'slug',
+                'parent'          => 0,
+                'selected'        => $parent_slug,
+                'hierarchical'    => true,
+                'hide_empty'      => true,
+                'id'              => 'yadl-admin-parent-filter' // JS'in yakalaması için ID
+            ));
+
+            // 2. Alt Kategori Dropdown (Eğer Ana Kategori seçiliyse)
+            if ($parent_slug) {
+                $parent_term = get_term_by('slug', $parent_slug, 'yadl_category');
+                if ($parent_term) {
+                    wp_dropdown_categories(array(
+                        'show_option_all' => 'All Subcategories',
+                        'taxonomy'        => 'yadl_category',
+                        'name'            => 'yadl_category', // WP'nin otomatik tanıması için native isim
+                        'value_field'     => 'slug',
+                        'parent'          => $parent_term->term_id,
+                        'selected'        => isset($_GET['yadl_category']) ? $_GET['yadl_category'] : '',
+                        'hide_empty'      => true,
+                        'show_option_none' => false
+                    ));
+                }
+            }
+        }
+    }
+
+    // Filtreleme Mantığını İşle
+    public static function handle_filter_logic($query) {
+        global $pagenow, $typenow;
+        if (is_admin() && $pagenow === 'edit.php' && $typenow === 'yadl_download') {
+            // Eğer Ana Kategori seçili ama Alt Kategori "Tümü" ise, Ana Kategoriyi filtrele
+            if (isset($_GET['yadl_parent_filter']) && $_GET['yadl_parent_filter'] !== '' && (empty($_GET['yadl_category']) || $_GET['yadl_category'] === '0')) {
+                $query->query_vars['yadl_category'] = $_GET['yadl_parent_filter'];
+            }
         }
     }
 
     public static function render_add_page() {
         ?>
-        <div class="wrap yadl-admin-wrapper">
-            <h1>Yeni Dosya Ekle</h1>
-            <form action="<?php echo admin_url('admin-post.php'); ?>" method="post" class="yadl-full-form">
+        <div class="wrap yadl-admin-page-wrap">
+            <h1 class="wp-heading-inline">Add New File</h1>
+            <hr class="wp-header-end">
+            
+            <form action="<?php echo admin_url('admin-post.php'); ?>" method="post" class="yadl-minimal-form">
                 <input type="hidden" name="action" value="yadl_save_file">
                 <?php wp_nonce_field('yadl_secure_save', 'yadl_nonce'); ?>
-                <div class="yadl-form-container">
-                    <div class="yadl-main-col">
-                        <div class="yadl-section"><label>Dosya Başlığı</label><input type="text" name="file_title" required></div>
-                        <div class="yadl-section"><label>Dosya Seç</label><div class="yadl-input-group"><input type="text" id="yadl_file_url" name="file_url" readonly><button type="button" class="button" id="yadl_upload_btn">Seç</button></div></div>
+                
+                <div class="yadl-grid-layout">
+                    <div class="yadl-main-content">
+                        <div class="yadl-card">
+                            <div class="yadl-field-row">
+                                <label for="file_title">File Title</label>
+                                <input type="text" id="file_title" name="file_title" placeholder="Enter a name for the file..." required>
+                            </div>
+                            
+                            <div class="yadl-field-row">
+                                <label for="yadl_file_url">File Selection</label>
+                                <div class="yadl-upload-group">
+                                    <input type="text" id="yadl_file_url" name="file_url" placeholder="File URL will appear here..." readonly>
+                                    <button type="button" class="button button-secondary" id="yadl_upload_btn">
+                                        <span class="dashicons dashicons-cloud-upload"></span> Select File
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                    <div class="yadl-side-col">
-                        <div class="yadl-section"><label>Kategori</label><?php wp_dropdown_categories(array('taxonomy'=>'yadl_category','name'=>'file_category','hide_empty'=>false,'hierarchical'=>true)); ?></div>
-                        <div class="yadl-section"><label>Dil</label><input type="text" name="file_lang"></div>
-                        <button type="submit" class="button button-primary button-hero">KAYDET</button>
+
+                    <div class="yadl-side-content">
+                        <div class="yadl-card">
+                            <div class="yadl-field-row">
+                                <label for="file_category">Category</label>
+                                <?php wp_dropdown_categories(array(
+                                    'taxonomy'     => 'yadl_category',
+                                    'name'         => 'file_category',
+                                    'hide_empty'   => false,
+                                    'hierarchical' => true,
+                                    'class'        => 'yadl-select-full',
+                                    'show_option_none' => 'Select Category'
+                                )); ?>
+                            </div>
+                            
+                            <div class="yadl-field-row">
+                                <label for="file_lang">File Language</label>
+                                <input type="text" name="file_lang" placeholder="Ex: English">
+                            </div>
+
+                            <div class="yadl-action-row">
+                                <button type="submit" class="button button-primary button-large yadl-submit-btn">
+                                    Publish File
+                                </button>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </form>
@@ -64,8 +151,11 @@ class YADL_Admin {
 
     public static function update_order() {
         if (!current_user_can('edit_posts')) wp_send_json_error();
-        foreach ($_POST['order'] as $index => $id) { wp_update_post(array('ID'=>(int)$id,'menu_order'=>$index)); }
-        wp_send_json_success();
+        if (isset($_POST['order'])) {
+            foreach ($_POST['order'] as $index => $id) { wp_update_post(array('ID'=>(int)$id,'menu_order'=>$index)); }
+            wp_send_json_success();
+        }
+        wp_send_json_error();
     }
 }
 YADL_Admin::init();

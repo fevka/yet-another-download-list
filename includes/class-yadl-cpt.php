@@ -11,7 +11,7 @@ class YADL_CPT {
 
     public static function register_post_type() {
         register_post_type('yadl_download', array(
-            'labels' => array('name' => 'İndirmeler', 'singular_name' => 'İndirme'),
+            'labels' => array('name' => 'Downloads', 'singular_name' => 'Download'),
             'public' => false, 'show_ui' => true, 'menu_icon' => 'dashicons-download',
             'supports' => array('title', 'page-attributes'), 'show_in_menu' => true
         ));
@@ -19,7 +19,7 @@ class YADL_CPT {
 
     public static function register_taxonomy() {
         register_taxonomy('yadl_category', 'yadl_download', array(
-            'label' => 'Kategoriler', 'hierarchical' => true, 'show_admin_column' => true, 'show_ui' => true
+            'label' => 'Categories', 'hierarchical' => true, 'show_admin_column' => true, 'show_ui' => true
         ));
     }
 

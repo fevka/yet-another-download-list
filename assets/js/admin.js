@@ -1,22 +1,52 @@
 jQuery(document).ready(function($) {
-    function toggleSettings() {
-        var v = $('#yadl_selected_theme').val();
-        $('tr:has(#modern_shadow)').closest('table').toggle(v === 'modern-card');
-        $('tr:has(#modern_shadow)').closest('table').prev('h2').toggle(v === 'modern-card');
-    }
-    $('#yadl_selected_theme').on('change', toggleSettings); toggleSettings();
+    // Show/Hide Theme Settings based on selection
+    function toggleThemeSettings() {
+        var theme = $('#yadl_theme_selector').val();
+        
+        // 1. Temaya özel olan bölümleri gizle (Modern, Minimal, Corporate kelimelerini içerenler)
+        var sections = ['Modern', 'Minimal', 'Corporate'];
+        
+        sections.forEach(function(sec) {
+            // Başlıkları bul
+            var $headers = $('h2').filter(function() { return $(this).text().indexOf(sec) > -1; });
+            $headers.hide();
+            // Başlığın altındaki tabloyu gizle
+            $headers.next('.form-table').hide();
+            // Açıklama paragraflarını da gizle (varsa)
+            $headers.nextUntil('h2', '.description').hide();
+        });
 
+        // 2. Seçili temanın ayarlarını göster
+        var activeLabel = '';
+        if (theme === 'modern-card') activeLabel = 'Modern';
+        if (theme === 'minimal-list') activeLabel = 'Minimal';
+        if (theme === 'table-style') activeLabel = 'Corporate';
+
+        if (activeLabel) {
+            var $activeHeader = $('h2').filter(function() { return $(this).text().indexOf(activeLabel) > -1; });
+            $activeHeader.show();
+            // Tabloyu ve açıklamaları göster
+            $activeHeader.nextUntil('h2').show();
+        }
+    }
+
+    $('#yadl_theme_selector').on('change', toggleThemeSettings);
+    // Sayfa yüklendiğinde çalıştır
+    toggleThemeSettings();
+
+    // Media Uploader
     $('#yadl_upload_btn').on('click', function(e) {
         e.preventDefault();
-        var f = wp.media({title:'Seç',button:{text:'Kullan'},multiple:false});
-        f.on('select', function(){ $('#yadl_file_url').val(f.state().get('selection').first().toJSON().url); });
-        f.open();
+        var frame = wp.media({ title: 'Select File', button: { text: 'Use' }, multiple: false });
+        frame.on('select', function() {
+            var attachment = frame.state().get('selection').first().toJSON();
+            $('#yadl_file_url').val(attachment.url);
+        });
+        frame.open();
     });
 
-    if ($('.wp-list-table tbody').length) {
-        $('.wp-list-table tbody').sortable({ axis: 'y', handle: '.column-title',
-            update: function(){ var o = $(this).sortable('toArray',{attribute:'id'}).map(i=>i.replace('post-',''));
-            $.post(ajaxurl,{action:'yadl_update_order',order:o}); }
-        });
-    }
+    // Auto Submit Filter
+    $('#yadl-admin-parent-filter').on('change', function() {
+        $(this).closest('form').submit();
+    });
 });
