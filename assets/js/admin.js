@@ -20,11 +20,10 @@ jQuery(document).ready(function($) {
             $('#yadl-file-container').removeClass('yadl-view-grid yadl-view-list').addClass('yadl-view-' + view);
         }
 
-        // LOAD FILES (GÜNCELLENDİ: Filter parameter)
+        // LOAD FILES (GÜNCELLENDİ: Hata Yönetimi Eklendi)
         function loadFiles(page = 1, search = '', category = 0) {
             $('#yadl-file-container').html('<div class="yadl-loading"><span class="spinner is-active" style="float:none;"></span> Loading...</div>');
             
-            // Eğer kategori parametresi gelmediyse dropdown'dan al
             if (category === 0) {
                 category = $('#yadl-filter-cat').val();
             }
@@ -34,15 +33,21 @@ jQuery(document).ready(function($) {
                 security: yadl_vars.nonce,
                 paged: page,
                 search: search,
-                category: category // Kategoriyi sunucuya gönder
+                category: category
             }, function(res) {
                 if (res.success) {
                     $('#yadl-file-container').html(res.data.html);
                     renderPagination(res.data.current_page, res.data.max_pages);
                     updateBulkState();
                 } else {
-                    $('#yadl-file-container').html('<p>Error.</p>');
+                    // Sunucudan success:false dönerse
+                    $('#yadl-file-container').html('<div class="yadl-no-results" style="color:#d63638;">' + (res.data || 'Error loading files.') + '</div>');
                 }
+            })
+            .fail(function(xhr, status, error) {
+                // Sunucu hatası (500, 404 vb.) veya bağlantı hatası
+                console.error("YADL Ajax Error:", error);
+                $('#yadl-file-container').html('<div class="yadl-no-results" style="color:#d63638;">Server connection error. Please try again later.</div>');
             });
         }
 
@@ -67,7 +72,7 @@ jQuery(document).ready(function($) {
             searchTimer = setTimeout(function() { currentPage = 1; loadFiles(1, val, cat); }, 500);
         });
 
-        // FILTER EVENT (YENİ: Kategori değişince tetikle)
+        // FILTER EVENT
         $('#yadl-filter-cat').on('change', function() {
             currentPage = 1;
             var searchVal = $('#yadl-manager-search').val();
@@ -143,7 +148,7 @@ jQuery(document).ready(function($) {
                 btn.text(yadl_vars.publish_btn).prop('disabled', false);
                 if (res.success) {
                     $('#yadl-add-modal').fadeOut(200);
-                    loadFiles(1, '', $('#yadl-filter-cat').val()); // Listeyi yenile
+                    loadFiles(1, '', $('#yadl-filter-cat').val()); 
                 } else { alert(res.data); }
             });
         });
