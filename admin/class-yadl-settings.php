@@ -8,100 +8,241 @@ class YADL_Settings {
     }
 
     public static function add_settings_page() {
-        add_submenu_page('edit.php?post_type=yadl_download', 'Appearance Settings', 'Settings', 'manage_options', 'yadl-settings', array(__CLASS__, 'render_page'));
+        add_submenu_page(
+            'edit.php?post_type=yadl_download',
+            __('YADL Settings', 'yet-another-download-list'),
+            __('Settings', 'yet-another-download-list'),
+            'manage_options',
+            'yadl-settings',
+            array(__CLASS__, 'render_page')
+        );
     }
 
     public static function register_settings() {
         register_setting('yadl_opt_group', 'yadl_options');
 
-        // --- 1. GLOBAL SETTINGS ---
-        add_settings_section('yadl_sec_genel', '1. General Setup & Theme', array(__CLASS__, 'sec_general_desc'), 'yadl-settings');
-        self::add_field('selected_theme', 'Active Theme', 'select', 'yadl_sec_genel');
-        self::add_field('enable_animation', 'Enable Animations', 'checkbox', 'yadl_sec_genel', '1');
-        self::add_field('show_search', 'Show Search Bar', 'checkbox', 'yadl_sec_genel');
-        self::add_field('show_filter', 'Show Hierarchical Filter', 'checkbox', 'yadl_sec_genel');
+        // --- TAB 1: GENERAL SETTINGS ---
+        add_settings_section('yadl_sec_general', '', null, 'yadl-tab-general');
+        self::add_field('show_search', __('Show Search Bar', 'yet-another-download-list'), 'checkbox', 'yadl_sec_general', 'yadl-tab-general');
+        self::add_field('show_filter', __('Show Category Filter', 'yet-another-download-list'), 'checkbox', 'yadl_sec_general', 'yadl-tab-general');
+        self::add_field('enable_animation', __('Enable Animations', 'yet-another-download-list'), 'checkbox', 'yadl_sec_general', 'yadl-tab-general', '1');
 
-        // --- 2. GLOBAL COLORS ---
-        add_settings_section('yadl_sec_colors', '2. Global Color Palette', array(__CLASS__, 'sec_color_desc'), 'yadl-settings');
-        self::add_field('primary_color', 'Primary Color (Btn/Icon)', 'color', 'yadl_sec_colors', '#007cba');
-        self::add_field('hover_color', 'Hover Color', 'color', 'yadl_sec_colors', '#005a87');
-        self::add_field('btn_text_color', 'Button Text Color', 'color', 'yadl_sec_colors', '#ffffff');
-        self::add_field('btn_text_hover_color', 'Button Text Hover Color', 'color', 'yadl_sec_colors', '#ffffff');
+        // --- TAB 2: APPEARANCE & COLORS ---
+        add_settings_section('yadl_sec_colors', '', null, 'yadl-tab-colors');
+        self::add_field('primary_color', __('Primary Color (Icon/Btn)', 'yet-another-download-list'), 'color', 'yadl_sec_colors', 'yadl-tab-colors', '#007cba');
+        self::add_field('hover_color', __('Hover Color', 'yet-another-download-list'), 'color', 'yadl_sec_colors', 'yadl-tab-colors', '#005a87');
+        self::add_field('btn_text_color', __('Button Text Color', 'yet-another-download-list'), 'color', 'yadl_sec_colors', 'yadl-tab-colors', '#ffffff');
+        self::add_field('btn_text_hover_color', __('Button Text Hover Color', 'yet-another-download-list'), 'color', 'yadl_sec_colors', 'yadl-tab-colors', '#ffffff');
+        self::add_field('hover_transition', __('Color Transition Duration (s)', 'yet-another-download-list'), 'number_step', 'yadl_sec_colors', 'yadl-tab-colors', '0.3');
+        self::add_field('enable_btn_move', __('Button Lift Effect on Hover', 'yet-another-download-list'), 'checkbox', 'yadl_sec_colors', 'yadl-tab-colors', '1');
 
-        // --- 3. MODERN THEME SPECIFIC ---
-        add_settings_section('yadl_sec_modern', '3. Modern Theme Options', array(__CLASS__, 'sec_modern_desc'), 'yadl-settings');
-        self::add_field('modern_font_size', 'Title Font Size (px)', 'number', 'yadl_sec_modern', '17');
-        self::add_field('modern_btn_radius', 'Button Radius (px)', 'number', 'yadl_sec_modern', '8');
-        self::add_field('modern_btn_padding', 'Button Padding', 'text', 'yadl_sec_modern', '10px 20px');
-        self::add_field('modern_shadow', 'Card Shadow (0-1)', 'text', 'yadl_sec_modern', '0.1');
+        // --- TAB 3: THEME SELECTION (Top) ---
+        add_settings_section('yadl_sec_theme_select', '', null, 'yadl-tab-theme-select');
+        self::add_field('selected_theme', __('Active Theme', 'yet-another-download-list'), 'select', 'yadl_sec_theme_select', 'yadl-tab-theme-select');
 
-        // --- 4. MINIMAL THEME SPECIFIC ---
-        add_settings_section('yadl_sec_minimal', '3. Minimal Theme Options', array(__CLASS__, 'sec_minimal_desc'), 'yadl-settings');
-        self::add_field('minimal_font_size', 'Title Font Size (px)', 'number', 'yadl_sec_minimal', '16');
-        self::add_field('minimal_btn_radius', 'Button Radius (px)', 'number', 'yadl_sec_minimal', '4');
-        self::add_field('minimal_btn_border', 'Border Thickness (px)', 'number', 'yadl_sec_minimal', '1'); // YENİ
-        self::add_field('minimal_btn_padding', 'Button Padding', 'text', 'yadl_sec_minimal', '5px 10px');
+        // --- TAB 3: THEME DETAILS (Dynamic Options) ---
+        
+        // 1. MODERN CARD (Başlık '' olarak ayarlandı, JS artık h2 aramıyor)
+        add_settings_section('yadl_sec_modern', '', null, 'yadl-tab-theme-options');
+        
+        self::add_heading('structure', __('Card Structure & Effects', 'yet-another-download-list'), 'yadl_sec_modern', 'yadl-tab-theme-options', 'modern-group');
+        self::add_field('modern_border_color', __('Card Border Color', 'yet-another-download-list'), 'color', 'yadl_sec_modern', 'yadl-tab-theme-options', '#eeeeee', 'modern-group');
+        self::add_field('modern_shadow', __('Card Shadow Opacity (0-1)', 'yet-another-download-list'), 'text', 'yadl_sec_modern', 'yadl-tab-theme-options', '0.1', 'modern-group');
+        self::add_field('modern_anim_speed', __('Card Animation Speed (s)', 'yet-another-download-list'), 'number_step', 'yadl_sec_modern', 'yadl-tab-theme-options', '0.3', 'modern-group');
 
-        // --- 5. TABLE THEME SPECIFIC ---
-        add_settings_section('yadl_sec_table', '3. Corporate Table Options', array(__CLASS__, 'sec_table_desc'), 'yadl-settings');
-        self::add_field('table_font_size', 'Title Font Size (px)', 'number', 'yadl_sec_table', '15');
-        self::add_field('table_btn_radius', 'Button Radius (px)', 'number', 'yadl_sec_table', '4');
-        self::add_field('table_btn_padding', 'Button Padding', 'text', 'yadl_sec_table', '6px 15px');
+        self::add_heading('title_typo', __('Main Title Typography', 'yet-another-download-list'), 'yadl_sec_modern', 'yadl-tab-theme-options', 'modern-group');
+        self::add_field('modern_font_size', __('Title Font Size (px)', 'yet-another-download-list'), 'number', 'yadl_sec_modern', 'yadl-tab-theme-options', '17', 'modern-group');
+        self::add_field('modern_title_bold', __('Title Bold', 'yet-another-download-list'), 'checkbox', 'yadl_sec_modern', 'yadl-tab-theme-options', '1', 'modern-group');
+        self::add_field('modern_title_italic', __('Title Italic', 'yet-another-download-list'), 'checkbox', 'yadl_sec_modern', 'yadl-tab-theme-options', '', 'modern-group');
 
-        // --- 6. CSS ---
-        add_settings_section('yadl_sec_css', '4. Advanced Customization', null, 'yadl-settings');
-        self::add_field('custom_css', 'Custom CSS', 'textarea', 'yadl_sec_css');
+        self::add_heading('sub_typo', __('Subtitle (Meta) Typography', 'yet-another-download-list'), 'yadl_sec_modern', 'yadl-tab-theme-options', 'modern-group');
+        self::add_field('modern_sub_size', __('Subtitle Font Size (px)', 'yet-another-download-list'), 'number', 'yadl_sec_modern', 'yadl-tab-theme-options', '13', 'modern-group');
+        self::add_field('modern_sub_bold', __('Subtitle Bold', 'yet-another-download-list'), 'checkbox', 'yadl_sec_modern', 'yadl-tab-theme-options', '', 'modern-group');
+        self::add_field('modern_sub_italic', __('Subtitle Italic', 'yet-another-download-list'), 'checkbox', 'yadl_sec_modern', 'yadl-tab-theme-options', '', 'modern-group');
+
+        self::add_heading('btn_style', __('Button Style', 'yet-another-download-list'), 'yadl_sec_modern', 'yadl-tab-theme-options', 'modern-group');
+        self::add_field('modern_btn_radius', __('Button Border Radius (px)', 'yet-another-download-list'), 'number', 'yadl_sec_modern', 'yadl-tab-theme-options', '8', 'modern-group');
+        self::add_field('modern_btn_padding', __('Button Padding', 'yet-another-download-list'), 'text', 'yadl_sec_modern', 'yadl-tab-theme-options', '10px 20px', 'modern-group');
+
+
+        // 2. MINIMAL LIST
+        add_settings_section('yadl_sec_minimal', '', null, 'yadl-tab-theme-options');
+
+        self::add_heading('min_struct', __('List Structure', 'yet-another-download-list'), 'yadl_sec_minimal', 'yadl-tab-theme-options', 'minimal-group');
+        self::add_field('minimal_border_color', __('List Separator Color', 'yet-another-download-list'), 'color', 'yadl_sec_minimal', 'yadl-tab-theme-options', '#f0f0f0', 'minimal-group');
+
+        self::add_heading('min_title', __('Main Title Typography', 'yet-another-download-list'), 'yadl_sec_minimal', 'yadl-tab-theme-options', 'minimal-group');
+        self::add_field('minimal_font_size', __('Title Font Size (px)', 'yet-another-download-list'), 'number', 'yadl_sec_minimal', 'yadl-tab-theme-options', '16', 'minimal-group');
+        self::add_field('minimal_title_bold', __('Title Bold', 'yet-another-download-list'), 'checkbox', 'yadl_sec_minimal', 'yadl-tab-theme-options', '1', 'minimal-group');
+        self::add_field('minimal_title_italic', __('Title Italic', 'yet-another-download-list'), 'checkbox', 'yadl_sec_minimal', 'yadl-tab-theme-options', '', 'minimal-group');
+
+        self::add_heading('min_sub', __('Subtitle (Meta) Typography', 'yet-another-download-list'), 'yadl_sec_minimal', 'yadl-tab-theme-options', 'minimal-group');
+        self::add_field('minimal_sub_size', __('Subtitle Font Size (px)', 'yet-another-download-list'), 'number', 'yadl_sec_minimal', 'yadl-tab-theme-options', '13', 'minimal-group');
+        self::add_field('minimal_sub_bold', __('Subtitle Bold', 'yet-another-download-list'), 'checkbox', 'yadl_sec_minimal', 'yadl-tab-theme-options', '', 'minimal-group');
+        self::add_field('minimal_sub_italic', __('Subtitle Italic', 'yet-another-download-list'), 'checkbox', 'yadl_sec_minimal', 'yadl-tab-theme-options', '', 'minimal-group');
+
+        self::add_heading('min_btn', __('Button Style', 'yet-another-download-list'), 'yadl_sec_minimal', 'yadl-tab-theme-options', 'minimal-group');
+        self::add_field('minimal_btn_radius', __('Button Border Radius (px)', 'yet-another-download-list'), 'number', 'yadl_sec_minimal', 'yadl-tab-theme-options', '4', 'minimal-group');
+        self::add_field('minimal_btn_border', __('Button Border Thickness (px)', 'yet-another-download-list'), 'number', 'yadl_sec_minimal', 'yadl-tab-theme-options', '1', 'minimal-group');
+        self::add_field('minimal_btn_padding', __('Button Padding', 'yet-another-download-list'), 'text', 'yadl_sec_minimal', 'yadl-tab-theme-options', '5px 10px', 'minimal-group');
+
+
+        // 3. CORPORATE TABLE
+        add_settings_section('yadl_sec_table', '', null, 'yadl-tab-theme-options');
+        
+        self::add_heading('tbl_struct', __('Table Structure', 'yet-another-download-list'), 'yadl_sec_table', 'yadl-tab-theme-options', 'table-group');
+        self::add_field('table_row_even', __('Even Row Background', 'yet-another-download-list'), 'color', 'yadl_sec_table', 'yadl-tab-theme-options', '#fafafa', 'table-group');
+
+        self::add_heading('tbl_title', __('Main Title Typography', 'yet-another-download-list'), 'yadl_sec_table', 'yadl-tab-theme-options', 'table-group');
+        self::add_field('table_font_size', __('Title Font Size (px)', 'yet-another-download-list'), 'number', 'yadl_sec_table', 'yadl-tab-theme-options', '15', 'table-group');
+        self::add_field('table_title_bold', __('Title Bold', 'yet-another-download-list'), 'checkbox', 'yadl_sec_table', 'yadl-tab-theme-options', '1', 'table-group');
+        self::add_field('table_title_italic', __('Title Italic', 'yet-another-download-list'), 'checkbox', 'yadl_sec_table', 'yadl-tab-theme-options', '', 'table-group');
+
+        self::add_heading('tbl_sub', __('Subtitle (Meta) Typography', 'yet-another-download-list'), 'yadl_sec_table', 'yadl-tab-theme-options', 'table-group');
+        self::add_field('table_sub_size', __('Subtitle Font Size (px)', 'yet-another-download-list'), 'number', 'yadl_sec_table', 'yadl-tab-theme-options', '13', 'table-group');
+        self::add_field('table_sub_bold', __('Subtitle Bold', 'yet-another-download-list'), 'checkbox', 'yadl_sec_table', 'yadl-tab-theme-options', '', 'table-group');
+        self::add_field('table_sub_italic', __('Subtitle Italic', 'yet-another-download-list'), 'checkbox', 'yadl_sec_table', 'yadl-tab-theme-options', '', 'table-group');
+
+        self::add_heading('tbl_btn', __('Button Style', 'yet-another-download-list'), 'yadl_sec_table', 'yadl-tab-theme-options', 'table-group');
+        self::add_field('table_btn_radius', __('Button Border Radius (px)', 'yet-another-download-list'), 'number', 'yadl_sec_table', 'yadl-tab-theme-options', '4', 'table-group');
+        self::add_field('table_btn_padding', __('Button Padding', 'yet-another-download-list'), 'text', 'yadl_sec_table', 'yadl-tab-theme-options', '6px 15px', 'table-group');
+
+
+        // --- TAB 4: ADVANCED (CSS) ---
+        add_settings_section('yadl_sec_css', '', null, 'yadl-tab-css');
+        self::add_field('custom_css', __('Custom CSS Code', 'yet-another-download-list'), 'textarea', 'yadl_sec_css', 'yadl-tab-css');
     }
 
-    // Bölüm Açıklamaları
-    public static function sec_general_desc() { echo '<p class="description">Select the main layout and toggle core features.</p>'; }
-    public static function sec_color_desc() { echo '<p class="description">These colors apply to all themes to ensure brand consistency.</p>'; }
-    public static function sec_modern_desc() { echo '<p class="description">Customize the "Card" look.</p>'; }
-    public static function sec_minimal_desc() { echo '<p class="description">Customize the "List" look. Note: Buttons here use an Outline style.</p>'; }
-    public static function sec_table_desc() { echo '<p class="description">Customize the "Table" look.</p>'; }
+    private static function add_heading($id, $label, $section, $page, $class_group) {
+        add_settings_field(
+            'heading_' . $id,
+            '', 
+            array(__CLASS__, 'render_heading'),
+            $page,
+            $section,
+            array(
+                'label' => $label,
+                'class_group' => $class_group
+            )
+        );
+    }
 
-    private static function add_field($id, $label, $type, $section, $default = '') {
-        add_settings_field($id, $label, array(__CLASS__, 'render_field'), 'yadl-settings', $section, array('id' => $id, 'type' => $type, 'default' => $default));
+    private static function add_field($id, $label, $type, $section, $page, $default = '', $class_group = '') {
+        add_settings_field(
+            $id,
+            $label,
+            array(__CLASS__, 'render_field'),
+            $page,
+            $section,
+            array(
+                'id' => $id,
+                'type' => $type,
+                'default' => $default,
+                'class_group' => $class_group
+            )
+        );
+    }
+
+    public static function render_heading($args) {
+        $group_class = !empty($args['class_group']) ? 'yadl-dynamic-field ' . $args['class_group'] : '';
+        echo '<div class="' . esc_attr($group_class) . ' yadl-section-heading-wrap">';
+        echo '<h4 class="yadl-section-title">' . esc_html($args['label']) . '</h4>';
+        echo '</div>';
     }
 
     public static function render_field($args) {
         $options = get_option('yadl_options');
-        $val = isset($options[$args['id']]) ? $options[$args['id']] : $args['default'];
+        $is_saved = is_array($options);
+        $val = ($is_saved && isset($options[$args['id']])) ? $options[$args['id']] : (($is_saved && $args['type'] == 'checkbox') ? '' : $args['default']);
+
         $name = "yadl_options[{$args['id']}]";
+        $group_class = !empty($args['class_group']) ? 'yadl-dynamic-field ' . $args['class_group'] : '';
+
+        echo '<div class="' . esc_attr($group_class) . '">';
 
         switch ($args['type']) {
             case 'select':
-                echo "<select name='$name' id='yadl_theme_selector'>
-                    <option value='modern-card' ".selected($val,'modern-card',false).">Modern Cards</option>
-                    <option value='minimal-list' ".selected($val,'minimal-list',false).">Minimal List</option>
-                    <option value='table-style' ".selected($val,'table-style',false).">Corporate Table</option>
+                echo "<select name='$name' id='yadl_theme_selector' class='yadl-input-select'>
+                    <option value='modern-card' ".selected($val,'modern-card',false).">".__('Modern Cards (Default)', 'yet-another-download-list')."</option>
+                    <option value='minimal-list' ".selected($val,'minimal-list',false).">".__('Minimal List', 'yet-another-download-list')."</option>
+                    <option value='table-style' ".selected($val,'table-style',false).">".__('Corporate Table', 'yet-another-download-list')."</option>
                 </select>";
+                
+                // NOT ALANI (YANINA)
+                echo '<span class="yadl-inline-notice">
+                        <span class="dashicons dashicons-arrow-down-alt2"></span> ' 
+                        . __('The settings below are specific to the selected theme above.', 'yet-another-download-list') . 
+                     '</span>';
                 break;
             case 'checkbox':
-                echo "<input type='checkbox' name='$name' value='1' ".checked(1, $val, false)."/>";
+                echo "<label class='yadl-switch'>
+                    <input type='checkbox' name='$name' value='1' ".checked(1, $val, false)."/>
+                    <span class='slider round'></span>
+                </label>";
                 break;
             case 'color':
-                echo "<input type='color' name='$name' value='$val'/>";
+                echo "<input type='color' name='$name' value='$val' class='yadl-color-picker'/>";
                 break;
             case 'number':
-                echo "<input type='number' name='$name' value='".esc_attr($val)."' class='small-text'/> px";
+                echo "<input type='number' name='$name' value='".esc_attr($val)."' class='small-text yadl-input'/> px";
+                break;
+            case 'number_step':
+                echo "<input type='number' step='0.1' min='0' name='$name' value='".esc_attr($val)."' class='small-text yadl-input'/> s";
                 break;
             case 'textarea':
-                echo "<textarea name='$name' rows='5' style='width:100%'>".esc_textarea($val)."</textarea>";
+                echo "<textarea name='$name' rows='8' class='large-text code'>".esc_textarea($val)."</textarea>";
                 break;
             default: // text
-                echo "<input type='text' name='$name' value='".esc_attr($val)."' class='regular-text'/>";
+                echo "<input type='text' name='$name' value='".esc_attr($val)."' class='regular-text yadl-input'/>";
         }
         
-        if(strpos($args['id'], 'padding') !== false) {
-            echo '<p class="description">Format: vertical horizontal (e.g., 10px 20px)</p>';
-        }
+        echo '</div>';
     }
 
     public static function render_page() {
-        echo '<div class="wrap"><h1>Appearance Settings</h1><hr><form action="options.php" method="post">';
-        settings_fields('yadl_opt_group'); do_settings_sections('yadl-settings'); submit_button();
-        echo '</form></div>';
+        ?>
+        <div class="wrap yadl-admin-page-wrap">
+            <div class="yadl-settings-wrap">
+                <h1><?php _e('YADL Configuration', 'yet-another-download-list'); ?></h1>
+                <h2 class="nav-tab-wrapper yadl-nav-tabs">
+                    <a href="#general" class="nav-tab nav-tab-active" data-tab="yadl-tab-general"><?php _e('General', 'yet-another-download-list'); ?></a>
+                    <a href="#colors" class="nav-tab" data-tab="yadl-tab-colors"><?php _e('Appearance', 'yet-another-download-list'); ?></a>
+                    <a href="#theme" class="nav-tab" data-tab="yadl-tab-theme"><?php _e('Theme Settings', 'yet-another-download-list'); ?></a>
+                    <a href="#css" class="nav-tab" data-tab="yadl-tab-css"><?php _e('Advanced', 'yet-another-download-list'); ?></a>
+                </h2>
+
+                <form action="options.php" method="post" class="yadl-settings-form">
+                    <?php settings_fields('yadl_opt_group'); ?>
+
+                    <div id="yadl-tab-general" class="yadl-tab-content active">
+                        <?php do_settings_sections('yadl-tab-general'); ?>
+                    </div>
+
+                    <div id="yadl-tab-colors" class="yadl-tab-content">
+                        <?php do_settings_sections('yadl-tab-colors'); ?>
+                    </div>
+
+                    <div id="yadl-tab-theme" class="yadl-tab-content">
+                        <div class="yadl-theme-selection-area">
+                            <?php do_settings_sections('yadl-tab-theme-select'); ?>
+                        </div>
+                        
+                        <div id="yadl-dynamic-settings-container">
+                            <?php do_settings_sections('yadl-tab-theme-options'); ?>
+                        </div>
+                    </div>
+
+                    <div id="yadl-tab-css" class="yadl-tab-content">
+                        <?php do_settings_sections('yadl-tab-css'); ?>
+                    </div>
+
+                    <div class="yadl-submit-area">
+                        <?php submit_button(__('Save Changes', 'yet-another-download-list'), 'primary large'); ?>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <?php
     }
 }
 YADL_Settings::init();

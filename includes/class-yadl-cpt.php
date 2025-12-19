@@ -10,21 +10,57 @@ class YADL_CPT {
     }
 
     public static function register_post_type() {
+        $labels = array(
+            'name'               => __('Downloads', 'yet-another-download-list'),
+            'singular_name'      => __('Download', 'yet-another-download-list'),
+            'add_new'            => __('Add New File', 'yet-another-download-list'),
+            'add_new_item'       => __('Add New Download File', 'yet-another-download-list'),
+            'edit_item'          => __('Edit File', 'yet-another-download-list'),
+            'new_item'           => __('New File', 'yet-another-download-list'),
+            'all_items'          => __('All Files', 'yet-another-download-list'),
+            'view_item'          => __('View File', 'yet-another-download-list'),
+            'search_items'       => __('Search Files', 'yet-another-download-list'),
+            'not_found'          => __('No files found', 'yet-another-download-list'),
+            'not_found_in_trash' => __('No files found in Trash', 'yet-another-download-list'),
+            'menu_name'          => __('YADL Downloads', 'yet-another-download-list')
+        );
+
         register_post_type('yadl_download', array(
-            'labels' => array('name' => 'Downloads', 'singular_name' => 'Download'),
-            'public' => false, 'show_ui' => true, 'menu_icon' => 'dashicons-download',
-            'supports' => array('title', 'page-attributes'), 'show_in_menu' => true
+            'labels'      => $labels,
+            'public'      => false, 
+            'show_ui'     => true, 
+            'menu_icon'   => 'dashicons-download',
+            'supports'    => array('title', 'page-attributes'), 
+            'show_in_menu' => true
         ));
     }
 
     public static function register_taxonomy() {
+        $labels = array(
+            'name'              => __('Categories', 'yet-another-download-list'),
+            'singular_name'     => __('Category', 'yet-another-download-list'),
+            'search_items'      => __('Search Categories', 'yet-another-download-list'),
+            'all_items'         => __('All Categories', 'yet-another-download-list'),
+            'parent_item'       => __('Parent Category', 'yet-another-download-list'),
+            'parent_item_colon' => __('Parent Category:', 'yet-another-download-list'),
+            'edit_item'         => __('Edit Category', 'yet-another-download-list'),
+            'update_item'       => __('Update Category', 'yet-another-download-list'),
+            'add_new_item'      => __('Add New Category', 'yet-another-download-list'),
+            'new_item_name'     => __('New Category Name', 'yet-another-download-list'),
+            'menu_name'         => __('Categories', 'yet-another-download-list'),
+        );
+
         register_taxonomy('yadl_category', 'yadl_download', array(
-            'label' => 'Categories', 'hierarchical' => true, 'show_admin_column' => true, 'show_ui' => true
+            'labels'            => $labels, 
+            'hierarchical'      => true, 
+            'show_admin_column' => true, 
+            'show_ui'           => true
         ));
     }
 
     public static function shortcode_head($columns) {
-        $columns['yadl_sc'] = 'Shortcode'; return $columns;
+        $columns['yadl_sc'] = __('Shortcode', 'yet-another-download-list'); 
+        return $columns;
     }
 
     public static function shortcode_content($content, $column, $term_id) {

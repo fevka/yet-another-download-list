@@ -16,53 +16,109 @@ class YADL_Shortcode {
         $opt = get_option('yadl_options');
         if (!is_array($opt)) $opt = array();
 
-        // --- GENEL & RENK ---
+        // --- GLOBAL SETTINGS ---
         $theme = $opt['selected_theme'] ?? 'modern-card';
         $is_anim = isset($opt['enable_animation']) && $opt['enable_animation'];
-        $anim_css = $is_anim ? 'all 0.3s ease' : 'none';
         
+        // 1. Color Transition
+        $color_dur = !empty($opt['hover_transition']) ? $opt['hover_transition'] : '0.3';
+        
+        // 2. Movement Animation
+        $move_dur = '0.3'; 
+        if ($theme === 'modern-card') {
+            $move_dur = !empty($opt['modern_anim_speed']) ? $opt['modern_anim_speed'] : '0.3';
+        }
+
+        // 3. Button Hover Animation
+        $btn_move_enabled = isset($opt['enable_btn_move']) && $opt['enable_btn_move'];
+        $btn_transform_val = $btn_move_enabled ? 'translateY(-2px)' : 'none'; 
+
+        $css_color_dur = $is_anim ? "{$color_dur}s" : '0s';
+        $css_move_dur  = $is_anim ? "{$move_dur}s" : '0s';
+        
+        // Colors
         $primary = !empty($opt['primary_color']) ? $opt['primary_color'] : '#007cba';
         $hover   = !empty($opt['hover_color']) ? $opt['hover_color'] : '#005a87';
         $btn_txt = !empty($opt['btn_text_color']) ? $opt['btn_text_color'] : '#ffffff';
         $btn_hvr_txt = !empty($opt['btn_text_hover_color']) ? $opt['btn_text_hover_color'] : '#ffffff';
 
-        // --- TEMA BAZLI AYARLAR ---
-        $radius = '8px';
-        $padding = '10px 20px';
-        $font_size = '16px';
-        $shadow = '0.1';
-        $border_width = '1px';
+        // --- THEME SPECIFIC DEFAULTS ---
+        $radius = '8px'; $padding = '10px 20px'; $font_size = '16px'; $shadow = '0.1'; 
+        $border_width = '1px'; $border_color = '#eeeeee'; $row_bg = '#fafafa';
+        
+        // Subtitle Defaults
+        $sub_size = '13px'; $sub_weight = 'normal'; $sub_style = 'normal';
+        
+        // Title Defaults
+        $title_weight = 'normal'; $title_style = 'normal';
 
         if ($theme === 'modern-card') {
             $radius = !empty($opt['modern_btn_radius']) ? $opt['modern_btn_radius'].'px' : '8px';
             $padding = !empty($opt['modern_btn_padding']) ? $opt['modern_btn_padding'] : '10px 20px';
             $font_size = !empty($opt['modern_font_size']) ? $opt['modern_font_size'].'px' : '17px';
             $shadow = !empty($opt['modern_shadow']) ? $opt['modern_shadow'] : '0.1';
+            $border_color = !empty($opt['modern_border_color']) ? $opt['modern_border_color'] : '#eeeeee';
+            
+            // Modern Title Typo
+            $title_weight = !empty($opt['modern_title_bold']) ? 'bold' : 'normal';
+            $title_style = !empty($opt['modern_title_italic']) ? 'italic' : 'normal';
+
+            // Modern Subtitle
+            $sub_size = !empty($opt['modern_sub_size']) ? $opt['modern_sub_size'].'px' : '13px';
+            $sub_weight = !empty($opt['modern_sub_bold']) ? 'bold' : 'normal';
+            $sub_style = !empty($opt['modern_sub_italic']) ? 'italic' : 'normal';
+
         } elseif ($theme === 'minimal-list') {
             $radius = !empty($opt['minimal_btn_radius']) ? $opt['minimal_btn_radius'].'px' : '4px';
             $padding = !empty($opt['minimal_btn_padding']) ? $opt['minimal_btn_padding'] : '5px 10px';
             $font_size = !empty($opt['minimal_font_size']) ? $opt['minimal_font_size'].'px' : '16px';
             $border_width = !empty($opt['minimal_btn_border']) ? $opt['minimal_btn_border'].'px' : '1px';
+            $border_color = !empty($opt['minimal_border_color']) ? $opt['minimal_border_color'] : '#f0f0f0';
             $shadow = '0';
+
+            // Minimal Title Typo
+            $title_weight = !empty($opt['minimal_title_bold']) ? 'bold' : 'normal';
+            $title_style = !empty($opt['minimal_title_italic']) ? 'italic' : 'normal';
+
+            // Minimal Subtitle
+            $sub_size = !empty($opt['minimal_sub_size']) ? $opt['minimal_sub_size'].'px' : '13px';
+            $sub_weight = !empty($opt['minimal_sub_bold']) ? 'bold' : 'normal';
+            $sub_style = !empty($opt['minimal_sub_italic']) ? 'italic' : 'normal';
+
         } elseif ($theme === 'table-style') {
             $radius = !empty($opt['table_btn_radius']) ? $opt['table_btn_radius'].'px' : '4px';
             $padding = !empty($opt['table_btn_padding']) ? $opt['table_btn_padding'] : '6px 15px';
             $font_size = !empty($opt['table_font_size']) ? $opt['table_font_size'].'px' : '15px';
+            $row_bg = !empty($opt['table_row_even']) ? $opt['table_row_even'] : '#fafafa';
             $shadow = '0';
+
+            // Table Title Typo
+            $title_weight = !empty($opt['table_title_bold']) ? 'bold' : 'normal';
+            $title_style = !empty($opt['table_title_italic']) ? 'italic' : 'normal';
+
+            // Table Subtitle
+            $sub_size = !empty($opt['table_sub_size']) ? $opt['table_sub_size'].'px' : '13px';
+            $sub_weight = !empty($opt['table_sub_bold']) ? 'bold' : 'normal';
+            $sub_style = !empty($opt['table_sub_italic']) ? 'italic' : 'normal';
         }
 
+        // CSS Injection
         $css = ":root {
-            --yadl-primary: {$primary};
-            --yadl-hover: {$hover};
-            --yadl-btn-text: {$btn_txt};
-            --yadl-btn-hover-text: {$btn_hvr_txt};
-            --yadl-anim: {$anim_css};
-            --yadl-shadow: {$shadow};
-            --yadl-radius: {$radius};
-            --yadl-padding: {$padding};
-            --yadl-font-size: {$font_size};
+            --yadl-primary: {$primary}; --yadl-hover: {$hover};
+            --yadl-btn-text: {$btn_txt}; --yadl-btn-hover-text: {$btn_hvr_txt};
+            --yadl-t-color: {$css_color_dur}; --yadl-t-move: {$css_move_dur};
+            --yadl-btn-transform: {$btn_transform_val};
+            --yadl-shadow: {$shadow}; --yadl-radius: {$radius}; --yadl-padding: {$padding};
+            --yadl-font-size: {$font_size}; 
+            --yadl-title-weight: {$title_weight}; --yadl-title-style: {$title_style};
             --yadl-border: {$border_width};
+            --yadl-border-color: {$border_color}; --yadl-row-bg: {$row_bg};
+            --yadl-sub-size: {$sub_size}; --yadl-sub-weight: {$sub_weight}; --yadl-sub-style: {$sub_style};
         }";
+        
+        if ($theme === 'modern-card') $css .= " .yadl-theme-modern-card .yadl-card { border-color: var(--yadl-border-color); }";
+        if ($theme === 'minimal-list') $css .= " .yadl-theme-minimal-list .yadl-card { border-bottom: 1px solid var(--yadl-border-color); }";
+        if ($theme === 'table-style') $css .= " .yadl-theme-table-style .yadl-card:nth-child(even) { background-color: var(--yadl-row-bg); }";
         
         if (!empty($opt['custom_css'])) $css .= $opt['custom_css'];
         
@@ -81,11 +137,11 @@ class YADL_Shortcode {
         if (isset($opt['show_search']) || isset($opt['show_filter'])) {
             $output .= '<div class="yadl-toolbar">';
             
-            // Arama Kutusu (İkon Güncellendi)
+            // Search
             if (isset($opt['show_search'])) {
                 $output .= '<div class="yadl-search-box">
                     <i class="fa-solid fa-magnifying-glass"></i>
-                    <input type="text" id="yadl-live-search" placeholder="Search file..." onkeyup="yadlEngine()">
+                    <input type="text" id="yadl-live-search" placeholder="'.__('Search file...', 'yet-another-download-list').'" onkeyup="yadlEngine()">
                 </div>';
             }
 
@@ -96,17 +152,17 @@ class YADL_Shortcode {
                 
                 $output .= '<div class="yadl-filter-group">';
                 $output .= '<select id="yadl-parent-filter" onchange="yadlUpdateSubcats()">';
-                if ($target_cat === 'all') { $output .= '<option value="all">All Categories</option>'; }
+                if ($target_cat === 'all') { $output .= '<option value="all">'.__('All Categories', 'yet-another-download-list').'</option>'; }
                 foreach($parents as $p) {
                     $selected = ($target_cat === $p->slug) ? 'selected' : '';
                     $output .= '<option value="'.$p->slug.'" '.$selected.'>'.$p->name.'</option>';
                 }
-                $output .= '</select><select id="yadl-child-filter" onchange="yadlEngine()" style="display:none;"><option value="all">Select Subcategory</option></select></div>';
+                $output .= '</select><select id="yadl-child-filter" onchange="yadlEngine()" style="display:none;"><option value="all">'.__('All Categories', 'yet-another-download-list').'</option></select></div>';
             }
             $output .= '</div>';
         }
 
-        // Liste Render (Değişiklik Yok)
+        // List
         $args = array('post_type'=>'yadl_download','posts_per_page'=>-1,'orderby'=>'menu_order','order'=>'ASC');
         if ($target_cat !== 'all') { $args['tax_query'] = array(array('taxonomy'=>'yadl_category','field'=>'slug','terms'=>$target_cat)); }
         $query = new WP_Query($args);
@@ -127,24 +183,33 @@ class YADL_Shortcode {
 
                 $output .= '<div class="yadl-card '.$class_list.'" data-title="'.esc_attr(get_the_title()).'">';
                 $output .= '<div class="yadl-icon-area">'.$icon_html.'</div>';
-                $output .= '<div class="yadl-content-area">
-                    <h4 class="yadl-title">'.get_the_title().'</h4>
-                    <div class="yadl-meta"><span class="yadl-badge">'.strtoupper($info['ext']).'</span><span>'.$info['size'].'</span>'.($lang ? '<span class="yadl-divider">|</span> <span>'.$lang.'</span>' : '').'</div>
-                </div>';
-                $output .= '<div class="yadl-action-area"><a href="'.esc_url($url).'" class="yadl-modern-btn" download>DOWNLOAD</a></div>';
+                
+                $output .= '<div class="yadl-content-area">';
+                $output .= '<h4 class="yadl-title">'.get_the_title().'</h4>';
+                
+                $lang_html = $lang ? '<span>'.$lang.'</span> <span class="yadl-divider">|</span> ' : '';
+                
+                $output .= '<div class="yadl-meta">' 
+                            . $lang_html . 
+                            '<span class="yadl-file-info">'.strtoupper($info['ext']).' '.$info['size'].'</span>' 
+                         . '</div>';
+                $output .= '</div>';
+
+                // GÜNCELLENDİ: Metin 'Download' (Baş harf büyük) oldu
+                $output .= '<div class="yadl-action-area"><a href="'.esc_url($url).'" class="yadl-modern-btn" download>'.__('Download', 'yet-another-download-list').'</a></div>';
                 $output .= '</div>';
             }
-        } else { $output .= '<p>File not found.</p>'; }
+        } else { $output .= '<p>'.__('File not found.', 'yet-another-download-list').'</p>'; }
         $output .= '</div></div>';
 
-        // JS (Değişiklik Yok)
+        // JS
         $cat_map = self::get_category_map();
         $output .= '<script>
             var yadlHierarchy = ' . json_encode($cat_map) . ';
             function yadlUpdateSubcats() {
                 var p=document.getElementById("yadl-parent-filter"), c=document.getElementById("yadl-child-filter");
                 if(!p||!c)return;
-                var val=p.value; c.innerHTML="<option value=\'all\'>Select Subcategory</option>";
+                var val=p.value; c.innerHTML="<option value=\'all\'>'.__('All Categories', 'yet-another-download-list').'</option>";
                 if(val!=="all" && yadlHierarchy[val] && yadlHierarchy[val].length>0){ c.style.display="inline-block"; yadlHierarchy[val].forEach(function(i){ var o=document.createElement("option");o.value=i.slug;o.innerHTML=i.name;c.appendChild(o); }); }
                 else{ c.style.display="none"; }
                 yadlEngine();
