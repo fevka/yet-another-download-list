@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: Yet Another Download List 1.1.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2023-10-27 12:00+0000\n"
-"PO-Revision-Date: 2025-12-19 12:30+0000\n"
+"PO-Revision-Date: 2025-12-19 17:55+0000\n"
 "Last-Translator: \n"
 "Language-Team: Turkish\n"
 "Language: tr_TR\n"
@@ -189,7 +189,7 @@ msgstr "Kurumsal Tablo"
 msgid "The settings below are specific to the selected theme above."
 msgstr "Aşağıdaki ayarlar yukarıda seçilen temaya özeldir."
 
-# --- Theme Options & Groups (YENİ) ---
+# --- Theme Options & Groups ---
 msgid "Card Structure & Effects"
 msgstr "KART YAPISI & EFEKTLER"
 

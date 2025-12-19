@@ -1,228 +1,165 @@
-/* --- GENEL MİMARİ --- */
+/* --- GENEL MİMARİ (LAYOUT DÜZELTMESİ) --- */
 .yadl-admin-page-wrap { 
-    margin-top: 20px; 
-    max-width: 980px; 
-}
-
-/* KART VE KUTU YAPISI (Ortak) */
-.yadl-card, 
-.yadl-settings-wrap { 
-    background: #fff; 
-    border: 1px solid #dcdcde; 
-    border-radius: 4px; 
-    padding: 20px; 
-    box-shadow: none; /* Minimalist: Gölge yok */
+    width: 95%;           /* Ekranın %95'ini kaplasın */
+    max-width: 1600px;    /* Çok büyük ekranlarda aşırı yayılmasın */
+    margin: 20px auto;    /* Ortala */
     box-sizing: border-box;
 }
 
-/* --- YENİ DOSYA EKLEME SAYFASI (GRID SİSTEMİ) --- */
-.yadl-grid-layout { 
-    display: flex; 
-    gap: 20px; 
-    margin-top: 20px; 
-    align-items: flex-start; /* Kartların tepeden hizalanması için */
+/* KART VE KUTU YAPISI */
+.yadl-card, .yadl-settings-wrap, .yadl-modal { 
+    background: #fff; 
+    border: 1px solid #dcdcde; 
+    border-radius: 4px; 
+    box-sizing: border-box; 
+    box-shadow: 0 1px 2px rgba(0,0,0,0.02); /* Hafif gölge eklendi */
 }
 
-.yadl-main-content { 
-    flex: 2; /* Sol taraf geniş */
-    min-width: 0; 
-}
-
-.yadl-side-content { 
-    flex: 1; /* Sağ taraf dar */
-    min-width: 280px; 
-}
-
-/* Form Satırları */
-.yadl-field-row { 
-    margin-bottom: 20px; 
-}
-
-.yadl-field-row:last-child {
-    margin-bottom: 0;
-}
-
-.yadl-field-row label { 
-    display: block; 
-    font-weight: 600; 
-    margin-bottom: 8px; 
-    font-size: 13px; 
-    color: #1d2327; 
-}
-
-/* Dosya Yükleme Alanı */
-.yadl-upload-group { 
-    display: flex; 
-    gap: 10px; 
-}
-
-.yadl-upload-group input { 
-    background-color: #f6f7f7 !important; 
-    cursor: default; 
-}
-
-.yadl-upload-group .button { 
-    height: 36px !important; 
-    line-height: 34px !important;
-}
-
-/* Yayınla Butonu Alanı */
-.yadl-action-row { 
-    margin-top: 20px; 
-    padding-top: 15px; 
-    border-top: 1px solid #eee; 
-    text-align: right; 
-}
-
-.yadl-submit-btn {
-    width: 100%; /* Buton paneli kaplasın */
-    justify-content: center;
-    height: 36px !important;
-    font-size: 14px !important;
-}
-
-/* --- AYARLAR SAYFASI (MINIMALIST) --- */
+/* --- AYARLAR SAYFASI (CSS TAB FIX) --- */
 .yadl-settings-wrap { 
-    margin-top: 20px; 
-    padding: 25px 30px;
+    padding: 30px; 
+    max-width: 1000px; /* Ayarlar çok yayılmasın, okunaklı kalsın */
+    margin: 0 auto;    /* Kutuyu ortala */
 }
 
 .yadl-nav-tabs { 
     margin-bottom: 25px !important; 
+    border-bottom: 1px solid #ccc;
 }
 
-/* Tab İçerik Animasyonu */
-.yadl-tab-content { display: none; }
-.yadl-tab-content.active { display: block; animation: fadeEffect 0.2s ease-in; }
-@keyframes fadeEffect { from { opacity: 0; } to { opacity: 1; } }
-
-/* --- FORM ELEMANLARI (GENEL) --- */
-/* Tablo Hücreleri */
-.form-table th { 
-    width: 200px; 
-    padding: 12px 10px 12px 0; 
-    font-weight: 500; 
-    font-size: 13px; 
-    color: #444; 
-    vertical-align: middle;
+/* SEKME İÇERİKLERİ: KESİN GİZLEME */
+.yadl-tab-content { 
+    display: none !important; /* Varsayılan olarak GİZLE */
 }
 
-.form-table td { 
-    padding: 10px 0; 
-    vertical-align: middle;
+/* Sadece 'active' sınıfı olan GÖRÜNSÜN */
+.yadl-tab-content.active { 
+    display: block !important; 
+    animation: fadeEffect 0.2s ease-in; 
 }
 
-/* Inputlar - Zarif ve İnce */
-.yadl-input, 
-.yadl-input-select,
-.regular-text,
-.yadl-minimal-form input[type="text"],
-.yadl-select-full { 
-    height: 36px !important; /* Yükseklik standardı */
-    border-radius: 3px !important; 
-    border-color: #ccc !important; 
-    font-size: 13px !important;
-    color: #444 !important;
-    box-shadow: none !important;
-    width: 100%; /* Kart içinde tam genişlik */
-    box-sizing: border-box;
-}
+@keyframes fadeEffect { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
 
-.yadl-input:focus, 
-.yadl-input-select:focus,
-.yadl-minimal-form input[type="text"]:focus {
-    border-color: #2271b1 !important;
-    box-shadow: 0 0 0 1px #2271b1 !important;
-    outline: none;
-}
 
-/* Ayarlar sayfasındaki renk seçici vb. için genişlik ayarı */
-.form-table .regular-text {
-    width: 25em; /* Ayarlar tablosunda çok geniş olmasın */
-}
+/* --- FILE MANAGER TOOLBAR --- */
+.yadl-manager-toolbar { display: flex; justify-content: space-between; align-items: center; background: #fff; border: 1px solid #ddd; padding: 15px; border-radius: 4px; margin-bottom: 20px; box-shadow: 0 1px 2px rgba(0,0,0,0.02); min-height: 50px; box-sizing: border-box; flex-wrap: wrap; gap: 15px; }
+.yadl-toolbar-left { display: flex; gap: 15px; align-items: center; flex-wrap: wrap; }
 
-.small-text.yadl-input {
-    width: 70px !important;
-}
+/* View Switcher */
+.yadl-view-switcher { display: flex; border: 1px solid #ccc; border-radius: 4px; overflow: hidden; background: #fff; }
+.yadl-view-btn { background: #fff; border: none; padding: 8px 12px; cursor: pointer; color: #555; border-right: 1px solid #ccc; transition: 0.2s; }
+.yadl-view-btn:last-child { border-right: none; }
+.yadl-view-btn:hover { background: #f0f0f1; }
+.yadl-view-btn.active { background: #e5e5e5; color: #000; box-shadow: inset 0 2px 4px rgba(0,0,0,0.05); }
 
-/* --- KATEGORİ BAŞLIKLARI --- */
-.yadl-section-heading-wrap {
-    margin: 30px 0 10px 0;
-    padding-bottom: 8px;
-    border-bottom: 1px solid #eee; 
-    width: 100%;
-}
+/* Filter Dropdown */
+.yadl-filter-wrap select { height: 36px !important; border-radius: 4px !important; border-color: #ccc !important; font-size: 13px; color: #444; min-width: 180px; }
 
-.yadl-section-heading-wrap:first-child {
-    margin-top: 10px;
-}
+/* Search & Bulk */
+.yadl-search-wrap { position: relative; width: 300px; max-width: 100%; }
+.yadl-search-wrap .dashicons { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: #aaa; z-index: 2; }
+.yadl-search-wrap input { width: 100%; padding-left: 35px !important; border-radius: 20px !important; height: 36px !important; border: 1px solid #ccc !important; }
+.yadl-bulk-actions { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+.button-link-delete { color: #d63638 !important; text-decoration: none; font-weight: 500; }
 
-.yadl-section-title {
-    font-size: 11px;
-    font-weight: 700;     
-    color: #1d2327;       
-    margin: 0;
-    padding: 0;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-}
+/* --- ITEM CONTAINER --- */
+#yadl-file-container { width: 100%; }
+.yadl-no-results { text-align: center; padding: 50px; color: #777; background: #fff; border: 1px dashed #ccc; border-radius: 6px; font-size: 15px; }
 
-/* --- YAN NOT ALANI --- */
-.yadl-inline-notice {
-    margin-left: 15px;
-    font-size: 12px;
-    color: #888;
-    font-style: italic;
-    vertical-align: middle;
-}
-.yadl-inline-notice .dashicons {
-    font-size: 16px;
-    width: 16px;
-    height: 16px;
-    vertical-align: middle;
-    color: #aaa;
-}
+/* ORTAK ITEM STİLİ */
+.yadl-item { background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; position: relative; cursor: pointer; transition: 0.2s; box-sizing: border-box; }
+.yadl-item.selected { border-color: #2271b1; background-color: #f0f6fc; box-shadow: 0 0 0 2px #2271b1; }
+.yadl-select-indicator { position: absolute; display: flex; align-items: center; justify-content: center; opacity: 0; transition: 0.2s; z-index: 5; }
+.yadl-item:hover .yadl-select-indicator, .yadl-item.selected .yadl-select-indicator { opacity: 1; }
+.yadl-item.selected .yadl-select-indicator { background: #2271b1; border-color: #2271b1; }
+.yadl-item.selected .yadl-select-indicator .dashicons { display: block; color: #fff; font-size: 14px; }
 
-/* --- SWITCH (CHECKBOX) --- */
-.yadl-switch { position: relative; display: inline-block; width: 36px; height: 20px; vertical-align: middle; }
+/* --- GRID VIEW (KARTLAR - Responsive) --- */
+.yadl-view-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; }
+.yadl-view-grid .yadl-item { padding: 25px 20px; display: flex; flex-direction: column; align-items: center; text-align: center; height: 200px; }
+.yadl-view-grid .yadl-item:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,0.08); }
+.yadl-view-grid .yadl-select-indicator { top: 12px; left: 12px; width: 24px; height: 24px; border-radius: 50%; border: 2px solid #ddd; background: #fff; }
+.yadl-view-grid .yadl-select-indicator .dashicons { display: none; }
+.yadl-view-grid .yadl-item-icon { font-size: 48px; color: #555; height: 60px; display: flex; align-items: center; justify-content: center; margin-bottom: 15px; }
+.yadl-view-grid .yadl-item-details { width: 100%; overflow: hidden; flex: 1; display: flex; flex-direction: column; justify-content: center; }
+.yadl-view-grid .yadl-item-title { font-size: 15px; font-weight: 600; margin-bottom: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #333; }
+.yadl-view-grid .yadl-item-meta { font-size: 12px; color: #888; text-transform: uppercase; letter-spacing: 0.5px; }
+.yadl-view-grid .yadl-item-actions { position: absolute; bottom: 10px; right: 10px; opacity: 0; display: flex; gap: 5px; }
+.yadl-view-grid .yadl-item:hover .yadl-item-actions { opacity: 1; }
+
+/* --- LIST VIEW (SATIRLAR) --- */
+.yadl-view-list { display: flex; flex-direction: column; gap: 8px; }
+.yadl-view-list .yadl-item { display: flex; align-items: center; padding: 12px 20px; height: auto; }
+.yadl-view-list .yadl-select-indicator { position: static; width: 20px; height: 20px; border: 1px solid #ccc; border-radius: 4px; background: #fff; margin-right: 20px; opacity: 1; }
+.yadl-view-list .yadl-select-indicator .dashicons { display: none; }
+.yadl-view-list .yadl-item.selected .yadl-select-indicator .dashicons { display: block; font-size: 16px; margin: 1px 0 0 1px; }
+.yadl-view-list .yadl-item-icon { font-size: 24px; width: 30px; text-align: center; color: #666; margin-right: 20px; }
+.yadl-view-list .yadl-item-details { flex: 1; display: flex; align-items: center; gap: 20px; }
+.yadl-view-list .yadl-item-title { font-weight: 600; font-size: 14px; color: #333; width: 35%; }
+.yadl-view-list .yadl-item-meta { font-size: 13px; color: #888; }
+.yadl-view-list .yadl-item-actions { margin-left: auto; display: flex; gap: 8px; opacity: 0; }
+.yadl-view-list .yadl-item:hover .yadl-item-actions { opacity: 1; }
+
+/* Action Buttons */
+.yadl-btn-icon { background: #f0f0f1; border: 1px solid #ccc; border-radius: 4px; padding: 6px; cursor: pointer; color: #555; display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; }
+.yadl-btn-icon:hover { background: #2271b1; border-color: #2271b1; color: #fff; }
+
+/* --- MODALS --- */
+.yadl-modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 99999; align-items: center; justify-content: center; }
+.yadl-modal { width: 500px; max-width: 90%; background: #fff; box-shadow: 0 15px 30px rgba(0,0,0,0.3); animation: slideIn 0.2s; overflow: hidden; border-radius: 8px; }
+.yadl-modal-large { width: 800px; }
+.yadl-modal-header { padding: 20px 25px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; background: #f9f9f9; }
+.yadl-modal-header h3 { margin: 0; font-size: 18px; font-weight: 600; color: #23282d; }
+.yadl-modal-close { cursor: pointer; font-size: 24px; color: #999; line-height: 1; transition: 0.2s; }
+.yadl-modal-close:hover { color: #d63638; }
+.yadl-modal-body { padding: 25px; max-height: 70vh; overflow-y: auto; }
+.yadl-modal-footer { padding: 20px 25px; border-top: 1px solid #eee; text-align: right; background: #f9f9f9; display: flex; justify-content: flex-end; gap: 10px; }
+@keyframes slideIn { from { transform: translateY(-30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+/* Form Fields */
+.yadl-form-group { margin-bottom: 20px; }
+.yadl-form-group label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 13px; color: #444; }
+.yadl-input, .yadl-input-select { width: 100%; height: 40px !important; border: 1px solid #ccc !important; border-radius: 4px !important; box-sizing: border-box; padding: 0 10px !important; }
+.yadl-input:focus, .yadl-input-select:focus { border-color: #2271b1 !important; box-shadow: 0 0 0 1px #2271b1 !important; outline: none; }
+.yadl-upload-group { display: flex; gap: 8px; }
+.yadl-upload-group input { background-color: #f6f7f7 !important; cursor: default; }
+.yadl-upload-group button { height: 40px !important; padding: 0 15px !important; display: flex; align-items: center; justify-content: center; }
+
+/* ADD MODAL LAYOUT */
+.yadl-grid-layout { display: flex; gap: 25px; }
+.yadl-main-content { flex: 2; }
+.yadl-side-content { flex: 1; }
+
+/* Pagination */
+.yadl-pagination { margin-top: 30px; text-align: center; display: flex; justify-content: center; gap: 5px; }
+.yadl-page-btn { padding: 6px 12px; border: 1px solid #ddd; background: #fff; cursor: pointer; border-radius: 3px; font-size: 13px; transition: 0.2s; }
+.yadl-page-btn:hover:not(:disabled) { background: #f0f0f1; border-color: #999; }
+.yadl-page-btn.active { background: #2271b1; color: #fff; border-color: #2271b1; }
+.yadl-page-btn:disabled { opacity: 0.5; cursor: default; }
+
+/* AYARLAR - FORM ELEMANLARI */
+.form-table th { width: 220px; padding: 15px 10px 15px 0; font-weight: 600; color: #444; }
+.form-table td { padding: 10px 0; }
+.yadl-section-heading-wrap { margin: 35px 0 15px 0; border-bottom: 1px solid #eee; padding-bottom: 5px; width: 100%; }
+.yadl-section-heading-wrap:first-child { margin-top: 10px; }
+.yadl-section-title { font-size: 12px; font-weight: 800; text-transform: uppercase; margin: 0; color: #2271b1; letter-spacing: 0.5px; }
+.yadl-inline-notice { margin-left: 10px; font-size: 12px; color: #666; font-style: italic; }
+
+.yadl-switch { position: relative; display: inline-block; width: 40px; height: 22px; vertical-align: middle; }
 .yadl-switch input { opacity: 0; width: 0; height: 0; }
 .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 34px; }
-.slider:before { position: absolute; content: ""; height: 14px; width: 14px; left: 3px; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%; }
-input:checked + .slider { background-color: #444; }
-input:checked + .slider:before { transform: translateX(16px); }
+.slider:before { position: absolute; content: ""; height: 16px; width: 16px; left: 3px; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%; }
+input:checked + .slider { background-color: #2271b1; }
+input:checked + .slider:before { transform: translateX(18px); }
 
-/* Renk Seçici */
-.yadl-color-picker { 
-    height: 30px; 
-    width: 50px; 
-    padding: 2px; 
-    border: 1px solid #ddd; 
-    border-radius: 3px; 
-    vertical-align: middle;
-}
+.yadl-color-picker { height: 34px; width: 60px; padding: 2px; border: 1px solid #ddd; border-radius: 3px; vertical-align: middle; cursor: pointer; }
+.yadl-submit-area { margin-top: 30px; padding-top: 20px; border-top: 1px solid #eee; text-align: right; }
 
-/* Ayarlar Kaydet Buton Alanı */
-.yadl-submit-area { 
-    margin-top: 20px; 
-    padding-top: 15px; 
-    border-top: 1px solid #f0f0f0; 
-    text-align: right; 
-}
-
-/* --- RESPONSIVE --- */
-@media (max-width: 782px) {
-    .yadl-grid-layout {
-        flex-direction: column;
-    }
-    .yadl-side-content {
-        width: 100%;
-    }
-    .form-table th {
-        width: auto;
-        display: block;
-        padding-bottom: 5px;
-    }
-    .form-table .regular-text {
-        width: 100%;
-    }
+/* RESPONSIVE */
+@media (max-width: 900px) {
+    .yadl-grid-layout { flex-direction: column; }
+    .yadl-main-content, .yadl-side-content { width: 100%; }
+    .yadl-header-area { flex-direction: column; align-items: flex-start; gap: 10px; }
+    .yadl-manager-toolbar { height: auto; padding: 15px; }
+    .yadl-search-wrap { width: 100%; margin-top: 10px; }
 }

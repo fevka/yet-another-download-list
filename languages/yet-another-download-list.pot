@@ -152,7 +152,7 @@ msgstr ""
 msgid "Publish File"
 msgstr ""
 
-# --- Settings Page (Titles & Tabs) ---
+# --- Settings Page ---
 #: admin/class-yadl-settings.php:13
 msgid "YADL Settings"
 msgstr ""
@@ -185,7 +185,7 @@ msgstr ""
 msgid "Save Changes"
 msgstr ""
 
-# --- Settings Fields (General & Colors) ---
+# --- Settings Fields ---
 #: admin/class-yadl-settings.php:26
 msgid "Show Search Bar"
 msgstr ""

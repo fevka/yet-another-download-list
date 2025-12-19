@@ -3,7 +3,7 @@
  * Plugin Name: Yet Another Download List
  * Plugin URI:  https://github.com/fevka/yet-another-download-list
  * Description: A modern, responsive, and customizable file download list manager for WordPress.
- * Version:     1.1.0
+ * Version:     1.1.1
  * Author:      Fevka
  * Author URI:  https://github.com/fevka
  * Text Domain: yet-another-download-list
@@ -14,7 +14,8 @@
 defined('ABSPATH') || exit;
 
 // Define Constants
-define('YADL_VERSION', '1.1.0');
+// BURAYI GÜNCELLEDİK: 1.1.1 yaptık.
+define('YADL_VERSION', '1.1.1'); 
 define('YADL_PATH', plugin_dir_path(__FILE__));
 define('YADL_URL', plugin_dir_url(__FILE__));
 
@@ -36,13 +37,8 @@ require_once YADL_PATH . 'includes/class-yadl-helper.php';
 
 // Include Admin Classes
 if (is_admin()) {
-    // Ana admin sınıfı (Yeni ekleme sayfası ve liste yönetimi burada)
     require_once YADL_PATH . 'admin/class-yadl-admin.php';
-    
-    // Ayarlar sayfası
     require_once YADL_PATH . 'admin/class-yadl-settings.php';
-    
-    // NOT: class-admin-ui.php dosyası artık yüklenmiyor çünkü class-yadl-admin.php ile çakışıyor.
 }
 
 // Include Public Classes

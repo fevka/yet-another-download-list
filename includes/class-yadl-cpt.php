@@ -31,7 +31,8 @@ class YADL_CPT {
             'show_ui'     => true, 
             'menu_icon'   => 'dashicons-download',
             'supports'    => array('title', 'page-attributes'), 
-            'show_in_menu' => true
+            // GÜNCELLEME: Eski menüyü gizle, biz kendimiz oluşturacağız.
+            'show_in_menu' => false 
         ));
     }
 
@@ -54,7 +55,9 @@ class YADL_CPT {
             'labels'            => $labels, 
             'hierarchical'      => true, 
             'show_admin_column' => true, 
-            'show_ui'           => true
+            'show_ui'           => true,
+            // Taxonomy de ana menü kapandığı için manuel ekleyeceğiz
+            'show_in_menu'      => false 
         ));
     }
 

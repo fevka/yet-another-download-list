@@ -3,16 +3,14 @@ msgstr ""
 "Project-Id-Version: Yet Another Download List 1.1.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2023-10-27 12:00+0000\n"
-"PO-Revision-Date: 2025-12-19 12:30+0000\n"
+"PO-Revision-Date: 2023-10-27 12:00+0000\n"
 "Last-Translator: \n"
 "Language-Team: Dutch\n"
 "Language: nl_NL\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Generator: Loco https://localise.biz/\n"
-"Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Loco-Version: 2.8.0; wp-6.9; php-8.3.23"
+"X-Generator: Poedit 3.0\n"
 
 # --- Admin General & CPT ---
 msgid "Downloads"
@@ -187,11 +185,9 @@ msgid "Corporate Table"
 msgstr "Zakelijke Tabel"
 
 msgid "The settings below are specific to the selected theme above."
-msgstr ""
-"De onderstaande instellingen zijn specifiek voor het hierboven geselecteerde "
-"thema."
+msgstr "De onderstaande instellingen zijn specifiek voor het hierboven geselecteerde thema."
 
-# --- Theme Options & Groups (YENİ) ---
+# --- Theme Options & Groups ---
 msgid "Card Structure & Effects"
 msgstr "KAARTSTRUCTUUR & EFFECTEN"
 
