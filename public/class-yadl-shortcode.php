@@ -1,9 +1,20 @@
 <?php
+/**
+ * Shortcode Handler (Full Version)
+ * @package Yet_Another_Download_List
+ */
+
 defined('ABSPATH') || exit;
 
 class YADL_Shortcode {
+
     public static function init() {
+        // Eski 'indir_listesi' yerine artık 'yadl_list' kullanıyoruz.
+        add_shortcode('yadl_list', array(__CLASS__, 'render'));
+        
+        // Geriye dönük uyumluluk (Eski shortcodelar bozulmasın diye)
         add_shortcode('indir_listesi', array(__CLASS__, 'render'));
+
         add_action('wp_enqueue_scripts', array(__CLASS__, 'assets'));
     }
 
@@ -103,11 +114,29 @@ class YADL_Shortcode {
     }
 
     public static function render($atts) {
-        $atts = shortcode_atts(array('kategori' => 'all'), $atts);
+        // Hem eski 'kategori' hem yeni 'category' hem de 'id' desteği
+        $atts = shortcode_atts(array(
+            'category' => 'all',
+            'kategori' => '', // Geriye dönük uyumluluk
+            'id' => 0
+        ), $atts);
+
+        // Kategori parametresini eşle (Eskisi varsa yenisine ata)
+        if (!empty($atts['kategori'])) {
+            $atts['category'] = $atts['kategori'];
+        }
+
         $opt = get_option('yadl_options');
         $theme = $opt['selected_theme'] ?? 'modern-card';
-        $target_cat = $atts['kategori'];
+        $target_cat = $atts['category'];
+        $target_id = intval($atts['id']);
         
+        // Eğer tekil ID ile çağrıldıysa filtreleri gizle
+        if ($target_id > 0) {
+            $opt['show_search'] = false;
+            $opt['show_filter'] = false;
+        }
+
         $output = '<div class="yadl-container yadl-theme-'.$theme.'">';
 
         if (isset($opt['show_search']) || isset($opt['show_filter'])) {
@@ -134,7 +163,14 @@ class YADL_Shortcode {
         }
 
         $args = array('post_type'=>'yadl_download','posts_per_page'=>-1,'orderby'=>'menu_order','order'=>'ASC');
-        if ($target_cat !== 'all') { $args['tax_query'] = array(array('taxonomy'=>'yadl_category','field'=>'slug','terms'=>$target_cat)); }
+        
+        // SORGULAMA MANTIĞI: ID varsa sadece onu getir, yoksa kategoriye bak
+        if ($target_id > 0) {
+            $args['post__in'] = array($target_id);
+        } elseif ($target_cat !== 'all') { 
+            $args['tax_query'] = array(array('taxonomy'=>'yadl_category','field'=>'slug','terms'=>$target_cat)); 
+        }
+
         $query = new WP_Query($args);
         
         $output .= '<div class="yadl-list-wrapper" id="yadl-main-list">';
@@ -197,4 +233,5 @@ class YADL_Shortcode {
         return $h;
     }
 }
+
 YADL_Shortcode::init();
