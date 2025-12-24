@@ -1,7 +1,6 @@
 <?php
 /**
- * Shortcode Handler - Stabilized Version
- * Standart WP Query ve Doğal Polylang/WPML Desteği
+ * Shortcode Handler - Fixed & Optimized Version (DB Key: _yadl_file_info)
  * @package Yet_Another_Download_List
  */
 
@@ -20,13 +19,11 @@ class YADL_Shortcode {
         wp_enqueue_style('dashicons');
         wp_enqueue_style('yadl-style', YADL_URL . 'assets/css/style.css', array(), YADL_VERSION);
         
-        // Stil Ayarlarını Getir (CSS)
         $opt = get_option('yadl_options');
         if (!is_array($opt)) $opt = array();
         self::generate_inline_css($opt);
     }
 
-    // CSS Oluşturucu (Kod karmaşasını azaltmak için ayrıldı)
     private static function generate_inline_css($opt) {
         $theme = $opt['selected_theme'] ?? 'modern-card';
         $is_anim = isset($opt['enable_animation']) && $opt['enable_animation'];
@@ -37,13 +34,11 @@ class YADL_Shortcode {
         $btn_hvr_txt = !empty($opt['btn_text_hover_color']) ? $opt['btn_text_hover_color'] : '#ffffff';
         $color_dur = !empty($opt['hover_transition']) ? $opt['hover_transition'] : '0.3';
         
-        // Varsayılanlar
         $radius = '8px'; $padding = '10px 20px'; $font_size = '16px'; $shadow = '0.1'; 
         $border_width = '1px'; $border_color = '#eeeeee'; $row_bg = '#fafafa';
         $title_weight = 'normal'; $title_style = 'normal';
         $sub_size = '13px'; $sub_weight = 'normal'; $sub_style = 'normal';
 
-        // Tema Bazlı Ayarlar
         if ($theme === 'modern-card') {
             $radius = !empty($opt['modern_btn_radius']) ? $opt['modern_btn_radius'].'px' : '8px';
             $padding = !empty($opt['modern_btn_padding']) ? $opt['modern_btn_padding'] : '10px 20px';
@@ -106,7 +101,6 @@ class YADL_Shortcode {
     }
 
     public static function render($atts) {
-        // Parametreleri Al
         $atts = shortcode_atts(array(
             'category' => 'all',
             'kategori' => '', 
@@ -118,7 +112,6 @@ class YADL_Shortcode {
         $opt = get_option('yadl_options');
         $theme = $opt['selected_theme'] ?? 'modern-card';
         
-        // Buton Metni (Polylang Uyumlu)
         $raw_btn_label = !empty($opt['btn_custom_text']) ? $opt['btn_custom_text'] : 'Download';
         if (function_exists('pll__')) {
             $btn_label = pll__($raw_btn_label);
@@ -136,21 +129,15 @@ class YADL_Shortcode {
 
         $output = '<div class="yadl-container yadl-theme-'.$theme.'">';
 
-        // 1. Arama ve Filtre Alanı
         if ((isset($opt['show_search']) && $opt['show_search']) || (isset($opt['show_filter']) && $opt['show_filter'])) {
             $output .= '<div class="yadl-toolbar">';
             
-            // Arama Kutusu
             if (isset($opt['show_search']) && $opt['show_search']) {
                 $output .= '<div class="yadl-search-box"><i class="fa-solid fa-magnifying-glass"></i><input type="text" id="yadl-live-search" placeholder="'.__('Search file...', 'yet-another-download-list').'" onkeyup="yadlEngine()"></div>';
             }
             
-            // Filtre Dropdown (Sadece Mevcut Dildeki Kategorileri Gösterir)
             if (isset($opt['show_filter']) && $opt['show_filter']) {
                 $args_cat = array('taxonomy' => 'yadl_category', 'parent' => 0, 'hide_empty' => true);
-                // Eğer shortcode ile spesifik bir kategori çağrılmışsa, filtrede sadece onun altındakileri mi yoksa yine hepsini mi gösterelim?
-                // Genelde "All" isteniyorsa kök kategoriler gelir.
-                
                 $parents = get_terms($args_cat);
                 
                 $output .= '<div class="yadl-filter-group"><select id="yadl-parent-filter" onchange="yadlUpdateSubcats()">';
@@ -158,7 +145,6 @@ class YADL_Shortcode {
                 
                 if (!is_wp_error($parents) && !empty($parents)) {
                     foreach($parents as $p) {
-                        // Eğer kısa kodda kategori seçiliyse onu selected yap (Slug eşleşmesi)
                         $selected = ($target_cat_slug === $p->slug) ? 'selected' : '';
                         $output .= '<option value="'.$p->slug.'" '.$selected.'>'.$p->name.'</option>';
                     }
@@ -168,26 +154,23 @@ class YADL_Shortcode {
             $output .= '</div>';
         }
 
-        // 2. WP_Query Oluştur (En Temiz Yöntem)
         $args = array(
             'post_type' => 'yadl_download',
             'posts_per_page' => -1,
             'post_status' => 'publish',
             'orderby' => 'menu_order',
             'order' => 'ASC',
-            'suppress_filters' => false // Polylang/WPML'in çalışmasına izin ver
+            'suppress_filters' => false 
         );
         
-        // ID ile çağırma varsa
         if ($target_id > 0) {
             $args['post__in'] = array($target_id);
         } 
-        // Kategori ile çağırma varsa
         elseif ($target_cat_slug !== 'all') { 
             $args['tax_query'] = array(
                 array(
                     'taxonomy' => 'yadl_category',
-                    'field'    => 'slug', // ID yerine Slug kullanıyoruz, çeviri derdi yok.
+                    'field'    => 'slug',
                     'terms'    => $target_cat_slug,
                     'include_children' => true
                 )
@@ -202,10 +185,18 @@ class YADL_Shortcode {
                 $query->the_post();
                 $id = get_the_ID();
                 $url = get_post_meta($id, '_yadl_file_url', true);
-                $lang_text = get_post_meta($id, '_yadl_file_lang', true); // Manuel girilen dil yazısı
+                
+                // GÜNCELLEME: Veritabanı anahtarı _yadl_file_info
+                $info_text = get_post_meta($id, '_yadl_file_info', true);
+                
+                $file_size = get_post_meta($id, '_yadl_file_size', true);
+                if (empty($file_size)) {
+                    $file_size = YADL_Helper::get_remote_file_size($url);
+                    if ($file_size) update_post_meta($id, '_yadl_file_size', $file_size);
+                }
+                
                 $info = YADL_Helper::get_file_info($url);
                 
-                // Kategori sınıflarını (class) slug olarak ekle (JS filtresi için)
                 $cats = get_the_terms($id, 'yadl_category');
                 $class_list = ''; 
                 if($cats && !is_wp_error($cats)) { 
@@ -227,12 +218,12 @@ class YADL_Shortcode {
                 $output .= '<div class="yadl-content-area">';
                 $output .= '<h4 class="yadl-title">'.get_the_title().'</h4>';
                 
-                // Meta bilgisi
-                $lang_html = $lang_text ? '<span>'.esc_html($lang_text).'</span> <span class="yadl-divider">|</span> ' : '';
-                $output .= '<div class="yadl-meta">'.$lang_html.'<span class="yadl-file-info">'.strtoupper($info['ext']).' '.$info['size'].'</span></div>';
+                $info_html = $info_text ? '<span>'.esc_html($info_text).'</span> <span class="yadl-divider">|</span> ' : '';
+                $size_html = $file_size ? ' <span class="sep">&bull;</span> '.$file_size : '';
+                
+                $output .= '<div class="yadl-meta">' . $info_html . '<span class="yadl-file-info">'.strtoupper($info['ext']).$size_html.'</span></div>';
                 $output .= '</div>';
                 
-                // İndirme Butonu
                 $output .= '<div class="yadl-action-area"><a href="'.esc_url($url).'" class="yadl-modern-btn" download>'.$btn_label.'</a></div>';
                 $output .= '</div>';
             }
@@ -242,10 +233,8 @@ class YADL_Shortcode {
         }
         $output .= '</div></div>';
 
-        // JS için Kategori Haritası (Mevcut dile göre)
         $cat_map = self::get_category_map();
         
-        // Scriptleri sadece shortcode kullanıldığında bas
         $output .= '<script>
             var yadlHierarchy = ' . json_encode($cat_map) . ';
             function yadlUpdateSubcats() {
@@ -254,7 +243,6 @@ class YADL_Shortcode {
                 if(!p || !c) return;
                 
                 var val = p.value;
-                // Çevrilebilir "All Categories" metni
                 var allText = "'.__('All Categories', 'yet-another-download-list').'";
                 c.innerHTML = "<option value=\'all\'>" + allText + "</option>";
                 
@@ -275,13 +263,10 @@ class YADL_Shortcode {
             function yadlEngine() {
                 var sInput = document.getElementById("yadl-live-search");
                 var s = sInput ? sInput.value.toLowerCase() : "";
-                
                 var pInput = document.getElementById("yadl-parent-filter");
                 var p = pInput ? pInput.value : "all";
-                
                 var cInput = document.getElementById("yadl-child-filter");
                 var c = cInput ? cInput.value : "all";
-                
                 var cVis = cInput && cInput.style.display !== "none";
                 
                 var cards = document.querySelectorAll(".yadl-card");
@@ -290,31 +275,19 @@ class YADL_Shortcode {
                     var mS = (t.indexOf(s) > -1);
                     var mP = (p === "all" || i.classList.contains("pcat-" + p) || i.classList.contains("cat-" + p)); 
                     var mC = true;
-                    
-                    if(cVis && c !== "all") {
-                        mC = i.classList.contains("cat-" + c);
-                    }
-                    
+                    if(cVis && c !== "all") { mC = i.classList.contains("cat-" + c); }
                     i.style.display = (mS && mP && mC) ? "flex" : "none";
                 });
             }
-            
-            // Sayfa yüklendiğinde filtreleri ayarla
-            if (document.readyState === "loading") {
-                document.addEventListener("DOMContentLoaded", yadlUpdateSubcats);
-            } else {
-                yadlUpdateSubcats();
-            }
+            if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", yadlUpdateSubcats); } else { yadlUpdateSubcats(); }
         </script>';
         
         return $output;
     }
 
     private static function get_category_map() {
-        // Sadece mevcut dildeki kategorileri getirir (Polylang otomatiktir)
         $h = array(); 
         $ps = get_terms(array('taxonomy'=>'yadl_category','parent'=>0,'hide_empty'=>true));
-        
         if(!is_wp_error($ps) && !empty($ps)) {
             foreach($ps as $p){ 
                 $cs = get_terms(array('taxonomy'=>'yadl_category','parent'=>$p->term_id,'hide_empty'=>true)); 

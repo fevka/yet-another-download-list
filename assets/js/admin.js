@@ -5,6 +5,33 @@ jQuery(document).ready(function($){
     if($('#yadl-file-container').length > 0) { fetchFiles(); }
     if($('#yadl-category-container').length > 0) { fetchCategories(); }
 
+    // --- GENERIC MEDIA UPLOADER ---
+    var file_frame;
+    $('body').on('click', '.yadl-upload-group button', function(e){
+        e.preventDefault();
+        var $btn = $(this);
+        var $input = $btn.prev('input'); 
+        
+        if ( file_frame ) {
+            file_frame.open();
+            return;
+        }
+        
+        file_frame = wp.media.frames.file_frame = wp.media({
+            title: 'Select File',
+            button: { text: 'Use File' },
+            multiple: false
+        });
+        
+        file_frame.on( 'select', function() {
+            var attachment = file_frame.state().get('selection').first().toJSON();
+            $input.val(attachment.url); 
+        });
+        
+        file_frame.open();
+    });
+    // ----------------------------------------------
+
     $('.yadl-view-btn').on('click', function() {
         if($(this).attr('disabled')) return;
         var viewType = $(this).data('view'); applyView(viewType); localStorage.setItem('yadl_view_pref', viewType);
@@ -41,7 +68,8 @@ jQuery(document).ready(function($){
     
     $('#yadl-save-new').click(function() {
         var btn = $(this); var originalText = btn.text(); btn.text(yadl_vars.publishing).prop('disabled', true);
-        var data = { action: 'yadl_add_file', security: yadl_vars.nonce, title: $('#new_file_title').val(), url: $('#new_file_url').val(), cat: $('#new_file_cat').val(), lang: $('#new_file_lang').val(), polylang: $('#new_file_polylang').val() };
+        // GÜNCELLEME: Info alanını al
+        var data = { action: 'yadl_add_file', security: yadl_vars.nonce, title: $('#new_file_title').val(), url: $('#new_file_url').val(), cat: $('#new_file_cat').val(), lang: $('#new_file_lang').val(), info: $('#new_file_info').val(), polylang: $('#new_file_polylang').val() };
         $.post(ajaxurl, data, function(res) {
             btn.text(originalText).prop('disabled', false);
             if(res.success) { $('#yadl-add-modal').hide(); $('#yadl-add-form')[0].reset(); fetchFiles(); } else { alert(res.data || 'Error'); }
@@ -50,30 +78,63 @@ jQuery(document).ready(function($){
 
     $(document).on('click', '.edit-file', function(e) {
         e.stopPropagation(); var item = $(this).closest('.yadl-item');
-        $('#qe_post_id').val(item.data('id')); $('#qe_title').val(item.data('title')); $('#qe_url').val(item.data('url')); $('#qe_lang').val(item.data('lang')); $('#qe_category').val(item.data('cat'));
-        $('#qe_polylang').val(item.data('pll')); // Dil seçimini yükle
+        // GÜNCELLEME: Info verisini yükle
+        $('#qe_post_id').val(item.data('id')); $('#qe_title').val(item.data('title')); $('#qe_url').val(item.data('url')); $('#qe_info').val(item.data('info')); $('#qe_category').val(item.data('cat'));
+        $('#qe_polylang').val(item.data('pll')); 
         $('#yadl-edit-modal').css('display', 'flex');
     });
 
     $('#yadl-save-edit').click(function() {
         var btn = $(this); btn.text(yadl_vars.saving).prop('disabled', true);
-        $.post(ajaxurl, { action: 'yadl_quick_save', security: yadl_vars.nonce, id: $('#qe_post_id').val(), title: $('#qe_title').val(), url: $('#qe_url').val(), lang: $('#qe_lang').val(), cat: $('#qe_category').val(), polylang: $('#qe_polylang').val() }, function(res) {
+        // GÜNCELLEME: Info verisini gönder
+        $.post(ajaxurl, { action: 'yadl_quick_save', security: yadl_vars.nonce, id: $('#qe_post_id').val(), title: $('#qe_title').val(), url: $('#qe_url').val(), info: $('#qe_info').val(), cat: $('#qe_category').val(), polylang: $('#qe_polylang').val() }, function(res) {
             btn.text(yadl_vars.save_btn).prop('disabled', false);
             if(res.success) { $('#yadl-edit-modal').hide(); fetchFiles(); }
         });
     });
 
     // --- KATEGORİ YÖNETİMİ ---
-    function reloadCategoryDropdowns() { $.post(ajaxurl, { action: 'yadl_reload_cat_dropdowns', security: yadl_vars.nonce }, function(res) { if(res.success) { $('#new_cat_parent, #edit_cat_parent').html(res.data.html); var filterHtml = '<option value="0">'+ (yadl_vars.all_cats || 'All Categories') +'</option>' + res.data.html; $('#yadl-filter-cat-manager').html(filterHtml); } }); }
-    $('#yadl-filter-cat-manager').on('change', function() { fetchCategories(); });
-    var catSearchTimer; $('#yadl-cat-search').on('keyup', function() { clearTimeout(catSearchTimer); catSearchTimer = setTimeout(function(){ fetchCategories(); }, 500); });
+    function reloadCategoryDropdowns() { 
+        $.post(ajaxurl, { action: 'yadl_reload_cat_dropdowns', security: yadl_vars.nonce }, function(res) { 
+            if(res.success) { 
+                $('#new_cat_parent, #edit_cat_parent').html(res.data.html); 
+            } 
+        }); 
+    }
+    
+    $('#yadl-filter-cat-parent').on('change', function() {
+        var parentId = $(this).val(); 
+        fetchCategories(); 
+        if(parentId > 0) { 
+            $.post(ajaxurl, { action: 'yadl_get_subcats', security: yadl_vars.nonce, parent_id: parentId }, function(response) { 
+                if(response.success && response.data.has_terms) { 
+                    $('#yadl-filter-cat-sub').html(response.data.html).show().css('display', 'inline-block'); 
+                } else { 
+                    $('#yadl-filter-cat-sub').hide().val(0); 
+                } 
+            }); 
+        } else { 
+            $('#yadl-filter-cat-sub').hide().val(0); 
+        }
+    });
+
+    $('#yadl-filter-cat-sub').on('change', function() { fetchCategories(); });
+
+    var catSearchTimer; 
+    $('#yadl-cat-search').on('keyup', function() { clearTimeout(catSearchTimer); catSearchTimer = setTimeout(function(){ fetchCategories(); }, 500); });
+
     function fetchCategories() {
-        var search = $('#yadl-cat-search').val(); var filterId = $('#yadl-filter-cat-manager').val() || 0; 
+        var search = $('#yadl-cat-search').val(); 
+        var parentVal = $('#yadl-filter-cat-parent').val() || 0;
+        var subVal = $('#yadl-filter-cat-sub').val() || 0;
+        var filterId = (subVal > 0) ? subVal : parentVal;
+        
         $('#yadl-category-container').html('<div class="yadl-loading"><span class="spinner is-active"></span> ' + (yadl_vars.loading || 'Loading...') + '</div>');
         $.post(ajaxurl, { action: 'yadl_fetch_categories', security: yadl_vars.nonce, search: search, filter_id: filterId }, function(response) {
             if(response.success) { $('#yadl-category-container').html(response.data.html); } else { $('#yadl-category-container').html('<div class="yadl-no-results">Error.</div>'); }
         });
     }
+
     $('#yadl-open-add-cat-modal').click(function(){ $('#yadl-add-cat-form')[0].reset(); $('#yadl-add-cat-modal').css('display', 'flex'); });
 
     $('#yadl-save-new-cat').click(function() {
