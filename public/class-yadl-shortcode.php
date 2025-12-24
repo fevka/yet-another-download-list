@@ -141,7 +141,8 @@ class YADL_Shortcode {
                 $parents = get_terms($args_cat);
                 
                 $output .= '<div class="yadl-filter-group"><select id="yadl-parent-filter" onchange="yadlUpdateSubcats()">';
-                $output .= '<option value="all">'.__('All Categories', 'yet-another-download-list').'</option>';
+                // KALDIRILDI: "Tüm Kategoriler" seçeneği artık yok.
+                // $output .= '<option value="all">'.__('All Categories', 'yet-another-download-list').'</option>';
                 
                 if (!is_wp_error($parents) && !empty($parents)) {
                     foreach($parents as $p) {
@@ -198,21 +199,30 @@ class YADL_Shortcode {
                 
                 $cats = get_the_terms($id, 'yadl_category');
                 $class_list = ''; 
+                // Derinlik desteği (Deep Level Support)
                 if($cats && !is_wp_error($cats)) { 
                     foreach($cats as $c) { 
                         $class_list .= ' cat-'.$c->slug; 
-                        if($c->parent != 0) { 
-                            $p = get_term($c->parent, 'yadl_category'); 
-                            if($p && !is_wp_error($p)) $class_list .= ' pcat-'.$p->slug; 
-                        } else { 
-                            $class_list .= ' pcat-'.$c->slug; 
-                        } 
+                        
+                        $parent_id = $c->parent;
+                        while($parent_id != 0) {
+                            $parent_term = get_term($parent_id, 'yadl_category');
+                            if($parent_term && !is_wp_error($parent_term)) {
+                                $class_list .= ' pcat-'.$parent_term->slug; 
+                                $parent_id = $parent_term->parent;
+                            } else {
+                                break;
+                            }
+                        }
+                        
+                        if($c->parent == 0) {
+                            $class_list .= ' pcat-'.$c->slug;
+                        }
                     } 
                 }
 
                 $icon_html = (strpos($info['icon'], 'fa-') !== false) ? '<i class="'.$info['icon'].'"></i>' : '<span class="dashicons">&#x'.$info['icon'].';</span>';
 
-                // GÜVENLİK: esc_html eklendi (get_the_title)
                 $output .= '<div class="yadl-card '.$class_list.'" data-title="'.esc_attr(get_the_title()).'">';
                 $output .= '<div class="yadl-icon-area">'.$icon_html.'</div>';
                 $output .= '<div class="yadl-content-area">';
@@ -288,10 +298,17 @@ class YADL_Shortcode {
     private static function get_category_map() {
         $h = array(); 
         $ps = get_terms(array('taxonomy'=>'yadl_category','parent'=>0,'hide_empty'=>true));
+        
         if(!is_wp_error($ps) && !empty($ps)) {
             foreach($ps as $p){ 
-                $cs = get_terms(array('taxonomy'=>'yadl_category','parent'=>$p->term_id,'hide_empty'=>true)); 
                 $h[$p->slug] = array(); 
+                
+                $cs = get_terms(array(
+                    'taxonomy'   => 'yadl_category',
+                    'child_of'   => $p->term_id, 
+                    'hide_empty' => true
+                )); 
+
                 if(!is_wp_error($cs)) { 
                     foreach($cs as $c) {
                         $h[$p->slug][] = array('slug'=>$c->slug, 'name'=>$c->name); 
