@@ -2,8 +2,23 @@
 defined('ABSPATH') || exit;
 
 class YADL_Settings {
+
     public static function init() {
         add_action('admin_init', array(__CLASS__, 'register_settings'));
+        
+        // DÜZELTME: Polylang kaydını 'init' kancasına aldık ve öncelik tanıdık.
+        add_action('init', array(__CLASS__, 'register_polylang_strings'), 20);
+    }
+
+    // YENİ: Polylang Kayıt Fonksiyonu
+    public static function register_polylang_strings() {
+        if (function_exists('pll_register_string')) {
+            $options = get_option('yadl_options');
+            $text_to_translate = !empty($options['btn_custom_text']) ? $options['btn_custom_text'] : 'Download';
+            
+            // İsim (Kodda referans), Metin (Çevrilecek yazı), Grup (Polylang'da görünecek grup), Multiline
+            pll_register_string('Custom Button Text', $text_to_translate, 'YADL Plugin', false);
+        }
     }
 
     public static function register_settings() {
@@ -19,6 +34,10 @@ class YADL_Settings {
         add_settings_section('yadl_sec_colors', '', null, 'yadl-tab-colors');
         self::add_field('primary_color', __('Primary Color (Icon/Btn)', 'yet-another-download-list'), 'color', 'yadl_sec_colors', 'yadl-tab-colors', '#007cba');
         self::add_field('hover_color', __('Hover Color', 'yet-another-download-list'), 'color', 'yadl_sec_colors', 'yadl-tab-colors', '#005a87');
+        
+        // BUTON METNİ
+        self::add_field('btn_custom_text', __('Custom Button Text', 'yet-another-download-list'), 'text', 'yadl_sec_colors', 'yadl-tab-colors', 'Download');
+
         self::add_field('btn_text_color', __('Button Text Color', 'yet-another-download-list'), 'color', 'yadl_sec_colors', 'yadl-tab-colors', '#ffffff');
         self::add_field('btn_text_hover_color', __('Button Text Hover Color', 'yet-another-download-list'), 'color', 'yadl_sec_colors', 'yadl-tab-colors', '#ffffff');
         self::add_field('hover_transition', __('Color Transition Duration (s)', 'yet-another-download-list'), 'number_step', 'yadl_sec_colors', 'yadl-tab-colors', '0.3');
@@ -100,9 +119,6 @@ class YADL_Settings {
         add_settings_field($id, $label, array(__CLASS__, 'render_field'), $page, $section, array('id' => $id, 'type' => $type, 'default' => $default, 'class_group' => $class_group));
     }
 
-    /**
-     * DÜZELTİLDİ: Inline Style Kaldırıldı. Tüm stil CSS'den gelecek.
-     */
     public static function render_heading($args) {
         $group_class = !empty($args['class_group']) ? 'yadl-dynamic-field ' . $args['class_group'] : '';
         echo '<div class="' . esc_attr($group_class) . ' yadl-section-heading-wrap">';
@@ -139,6 +155,9 @@ class YADL_Settings {
                 break;
             case 'text_small':
                 echo "<input type='text' name='$name' value='".esc_attr($val)."' class='small-text yadl-input'/>";
+                break;
+            case 'text':
+                echo "<input type='text' name='$name' value='".esc_attr($val)."' class='regular-text yadl-input'/>";
                 break;
             case 'textarea':
                 echo "<textarea name='$name' rows='8' class='large-text code'>".esc_textarea($val)."</textarea>";
