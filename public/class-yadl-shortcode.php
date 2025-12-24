@@ -1,6 +1,6 @@
 <?php
 /**
- * Shortcode Handler - Fixed & Optimized Version (DB Key: _yadl_file_info)
+ * Shortcode Handler - Security Improved
  * @package Yet_Another_Download_List
  */
 
@@ -186,7 +186,6 @@ class YADL_Shortcode {
                 $id = get_the_ID();
                 $url = get_post_meta($id, '_yadl_file_url', true);
                 
-                // GÜNCELLEME: Veritabanı anahtarı _yadl_file_info
                 $info_text = get_post_meta($id, '_yadl_file_info', true);
                 
                 $file_size = get_post_meta($id, '_yadl_file_size', true);
@@ -213,10 +212,11 @@ class YADL_Shortcode {
 
                 $icon_html = (strpos($info['icon'], 'fa-') !== false) ? '<i class="'.$info['icon'].'"></i>' : '<span class="dashicons">&#x'.$info['icon'].';</span>';
 
+                // GÜVENLİK: esc_html eklendi (get_the_title)
                 $output .= '<div class="yadl-card '.$class_list.'" data-title="'.esc_attr(get_the_title()).'">';
                 $output .= '<div class="yadl-icon-area">'.$icon_html.'</div>';
                 $output .= '<div class="yadl-content-area">';
-                $output .= '<h4 class="yadl-title">'.get_the_title().'</h4>';
+                $output .= '<h4 class="yadl-title">'.esc_html(get_the_title()).'</h4>';
                 
                 $info_html = $info_text ? '<span>'.esc_html($info_text).'</span> <span class="yadl-divider">|</span> ' : '';
                 $size_html = $file_size ? ' <span class="sep">&bull;</span> '.$file_size : '';
