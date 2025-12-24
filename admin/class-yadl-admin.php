@@ -28,14 +28,36 @@ class YADL_Admin {
 
     public static function register_menus() {
         add_menu_page(__('YADL Files', 'yet-another-download-list'), __('YADL Files', 'yet-another-download-list'), 'manage_options', 'yadl-manager', array(__CLASS__, 'render_manager_page'), 'dashicons-download', 25);
-        // HATA VEREN KISIM BURAYI ÇAĞIRIYOR, FONKSİYON ARTIK AŞAĞIDA MEVCUT
         add_submenu_page('yadl-manager', __('Categories', 'yet-another-download-list'), __('Categories', 'yet-another-download-list'), 'manage_categories', 'yadl-categories', array(__CLASS__, 'render_categories_page'));
         add_submenu_page('yadl-manager', __('Settings', 'yet-another-download-list'), __('Settings', 'yet-another-download-list'), 'manage_options', 'yadl-settings', array('YADL_Settings', 'render_page'));
     }
 
     public static function enqueue_assets($hook) {
         if (strpos($hook, 'yadl') === false) return;
+        
+        // Google Fonts
         wp_enqueue_style('yadl-google-fonts', 'https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap', array(), null);
+        
+        // --- FONT AWESOME AKILLI YÜKLEME ---
+        $fa_handles = array('font-awesome', 'fontawesome', 'font-awesome-free', 'fa-all', 'font-awesome-5', 'font-awesome-6', 'elementor-icons-fa-solid');
+        $is_fa_loaded = false;
+        
+        foreach ($fa_handles as $handle) {
+            if (wp_style_is($handle, 'enqueued') || wp_style_is($handle, 'done') || wp_script_is($handle, 'enqueued')) {
+                $is_fa_loaded = true;
+                break;
+            }
+        }
+
+        if (!$is_fa_loaded) {
+            wp_enqueue_script('yadl-fa-kit', 'https://kit.fontawesome.com/8408527364.js', array(), null, false);
+            add_filter('script_loader_tag', function($tag, $handle) {
+                if ('yadl-fa-kit' !== $handle) return $tag;
+                return str_replace(' src', ' crossorigin="anonymous" src', $tag);
+            }, 10, 2);
+        }
+        // -----------------------------------
+
         wp_enqueue_media();
         wp_enqueue_style('yadl-admin-css', YADL_URL . 'assets/css/admin.css', array(), YADL_VERSION);
         wp_enqueue_script('yadl-admin-js', YADL_URL . 'assets/js/admin.js', array('jquery'), YADL_VERSION, true);
@@ -52,7 +74,7 @@ class YADL_Admin {
     }
 
     /**
-     * DİL LİSTESİ (Hata Düzeltildi & WPML/Polylang Destekli)
+     * DİL LİSTESİ (WPML/Polylang Destekli)
      */
     public static function get_language_dropdown($id_attr) {
         $languages = array();
@@ -80,7 +102,6 @@ class YADL_Admin {
         if (empty($languages)) return '';
 
         $html = '<select id="'.$id_attr.'" class="yadl-input-select">';
-        // Boş değer ("") Polylang'da "Tüm Diller" (veya dil atanmamış) demektir.
         $html .= '<option value="">'.__('All Languages (Neutral)', 'yet-another-download-list').'</option>';
         foreach ($languages as $lang) {
             $html .= '<option value="'.$lang->slug.'">'.$lang->name.'</option>';
@@ -89,18 +110,13 @@ class YADL_Admin {
         return $html;
     }
 
-    /**
-     * DİL KAYDETME (Boş değer 'Tüm Diller' olarak işlenir)
-     */
     private static function set_item_language($id, $lang_code, $type = 'post') {
-        // Polylang
         if (function_exists('pll_set_post_language') && $type === 'post') {
             pll_set_post_language($id, $lang_code);
         } elseif (function_exists('pll_set_term_language') && $type === 'term') {
             pll_set_term_language($id, $lang_code);
         }
         
-        // WPML
         if (has_action('wpml_set_element_language_details')) {
             $el_type = ($type === 'post') ? 'post_yadl_download' : 'tax_yadl_category';
             $args = array('element_id' => $id, 'element_type' => $el_type, 'trid' => false, 'language_code' => $lang_code);
@@ -115,6 +131,34 @@ class YADL_Admin {
             $info = wpml_get_language_information(null, $id);
             if (!is_wp_error($info) && isset($info['language_code'])) return $info['language_code'];
         }
+        return '';
+    }
+
+    /**
+     * DİL BAYRAĞI / İKONU HTML (GÜNCELLENDİ: Renk ve Yapı)
+     */
+    private static function get_language_flag_html($slug) {
+        // Nötr Dil -> Font Awesome İkonu (Renk: #3C4245)
+        if (empty($slug)) {
+            return '<i class="fa-solid fa-language" style="color:#3C4245; font-size:16px; vertical-align:middle;" title="' . __('All Languages', 'yet-another-download-list') . '"></i>';
+        }
+
+        if (function_exists('icl_get_languages')) {
+            $languages = icl_get_languages('skip_missing=0');
+            if (isset($languages[$slug]) && !empty($languages[$slug]['country_flag_url'])) {
+                return '<img src="' . esc_url($languages[$slug]['country_flag_url']) . '" alt="' . esc_attr($slug) . '" style="width:18px; height:auto; vertical-align:middle;" title="'.esc_attr($slug).'">';
+            }
+        }
+        
+        if (function_exists('pll_languages_list')) {
+            $languages = pll_languages_list(array('fields' => 'all'));
+            foreach ($languages as $lang) {
+                if ($lang->slug === $slug && !empty($lang->flag)) {
+                    return '<span style="vertical-align:middle; display:inline-block;" title="'.esc_attr($slug).'">' . $lang->flag . '</span>';
+                }
+            }
+        }
+
         return '';
     }
 
@@ -160,9 +204,6 @@ class YADL_Admin {
         <?php
     }
 
-    /**
-     * EKSİK OLAN VE HATAYA SEBEP OLAN FONKSİYON EKLENDİ
-     */
     public static function render_categories_page() {
         ?>
         <div class="wrap yadl-admin-page-wrap">
@@ -233,6 +274,7 @@ class YADL_Admin {
                 $icon = (strpos($info['icon'], 'fa-') !== false) ? '<i class="'.$info['icon'].'"></i>' : '<span class="dashicons">&#x'.$info['icon'].';</span>';
                 
                 $pll_lang = self::get_item_language($id, 'post');
+                $flag_html = self::get_language_flag_html($pll_lang); // BAYRAK OLUŞTURULDU
 
                 $html .= '<div class="yadl-item" data-id="'.$id.'" data-title="'.esc_attr(get_the_title()).'" data-url="'.esc_url($url).'" data-lang="'.esc_attr($lang).'" data-cat="'.$cat_id.'" data-pll="'.esc_attr($pll_lang).'">';
                 $html .= '<div class="yadl-select-indicator"><span class="dashicons dashicons-yes"></span></div>';
@@ -241,10 +283,13 @@ class YADL_Admin {
                 $html .= '<div class="yadl-item-title">'.get_the_title().'</div>';
                 $html .= '<div class="yadl-item-meta"><span>'.strtoupper($info['ext']).'</span> <span class="sep">&bull;</span> <span>'.$cat_name.'</span></div>';
                 $html .= '</div>';
+                // GÜNCELLEME: Bayrak artık 'yadl-item-actions' içinde, en sonda.
                 $html .= '<div class="yadl-item-actions">';
                 $html .= '<button type="button" class="yadl-btn-icon copy-shortcode" title="Copy ID" data-sc="[yadl_list id='.$id.']"><span class="dashicons dashicons-shortcode"></span></button>';
                 $html .= '<button type="button" class="yadl-btn-icon edit-file" title="Edit"><span class="dashicons dashicons-edit"></span></button>';
                 $html .= '<button type="button" class="yadl-btn-icon delete-file" title="Delete" data-id="'.$id.'"><span class="dashicons dashicons-trash"></span></button>';
+                // Bayrak buraya eklendi (sağa yaslı, hover ile görünür)
+                $html .= '<span class="yadl-flag-icon" style="margin-left:10px; display:inline-flex; align-items:center;">'.$flag_html.'</span>';
                 $html .= '</div>';
                 $html .= '</div>'; 
             }
@@ -298,9 +343,12 @@ class YADL_Admin {
     private static function build_category_item_html($term, $level) {
         $indent_class = 'level-' . $level; $indent_style = ($level > 0) ? 'style="margin-left: ' . ($level * 30) . 'px;"' : '';
         $shortcode = '[yadl_list category="' . $term->slug . '"]';
+        
         $pll_lang = self::get_item_language($term->term_id, 'term');
+        $flag_html = self::get_language_flag_html($pll_lang);
 
-        return '<div class="yadl-item yadl-category-item '.$indent_class.'" '.$indent_style.' data-id="'.$term->term_id.'" data-name="'.esc_attr($term->name).'" data-desc="'.esc_attr($term->description).'" data-parent="'.$term->parent.'" data-pll="'.esc_attr($pll_lang).'"><div class="yadl-tree-line"></div><div class="yadl-item-icon"><span class="dashicons dashicons-category"></span></div><div class="yadl-item-details"><div class="yadl-item-title">'.$term->name.'</div><div class="yadl-item-meta"><code style="background:transparent; padding:0; color:#555;">'.$shortcode.'</code> <span class="sep">&bull;</span> <span>Count: '.$term->count.'</span></div></div><div class="yadl-item-actions"><button type="button" class="yadl-btn-icon copy-shortcode" title="Copy Shortcode" data-sc="'.esc_attr($shortcode).'"><span class="dashicons dashicons-shortcode"></span></button><button type="button" class="yadl-btn-icon edit-cat" title="Edit"><span class="dashicons dashicons-edit"></span></button><button type="button" class="yadl-btn-icon delete-cat" title="Delete"><span class="dashicons dashicons-trash"></span></button></div></div>';
+        // GÜNCELLEME: Bayrak 'yadl-item-actions' içinde, en sonda.
+        return '<div class="yadl-item yadl-category-item '.$indent_class.'" '.$indent_style.' data-id="'.$term->term_id.'" data-name="'.esc_attr($term->name).'" data-desc="'.esc_attr($term->description).'" data-parent="'.$term->parent.'" data-pll="'.esc_attr($pll_lang).'"><div class="yadl-tree-line"></div><div class="yadl-item-icon"><span class="dashicons dashicons-category"></span></div><div class="yadl-item-details"><div class="yadl-item-title">'.$term->name.'</div><div class="yadl-item-meta"><code style="background:transparent; padding:0; color:#555;">'.$shortcode.'</code> <span class="sep">&bull;</span> <span>Count: '.$term->count.'</span></div></div><div class="yadl-item-actions"><button type="button" class="yadl-btn-icon copy-shortcode" title="Copy Shortcode" data-sc="'.esc_attr($shortcode).'"><span class="dashicons dashicons-shortcode"></span></button><button type="button" class="yadl-btn-icon edit-cat" title="Edit"><span class="dashicons dashicons-edit"></span></button><button type="button" class="yadl-btn-icon delete-cat" title="Delete"><span class="dashicons dashicons-trash"></span></button><span class="yadl-flag-icon" style="margin-left:10px; display:inline-flex; align-items:center;">'.$flag_html.'</span></div></div>';
     }
 
     public static function ajax_add_category() {

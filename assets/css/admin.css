@@ -27,6 +27,8 @@
     --yadl-border: #dcdcde;
     --yadl-bg-light: #fff;
     --yadl-selected-bg: #f0f0f1;
+    --yadl-danger: #d63638;       /* Silme İşlemleri İçin Kırmızı */
+    --yadl-danger-hover: #b32d2e;
 }
 
 /* --- 3. GENEL MİMARİ --- */
@@ -147,8 +149,53 @@ input:checked + .slider:before { transform: translateX(16px); }
 }
 .yadl-search-wrap input:focus { border-color: var(--yadl-primary) !important; box-shadow: 0 0 0 1px var(--yadl-primary) !important; }
 
+/* --- TOPLU İŞLEM (SİLME) BUTONU DÜZENLEMESİ --- */
 .yadl-bulk-actions { display: flex; align-items: center; gap: 10px; font-size: 13px; color: #555; }
-.button-link-delete { color: #d63638 !important; text-decoration: none; font-weight: 500; }
+
+/* Yeni Silme Butonu Stili */
+#yadl-bulk-delete {
+    background: var(--yadl-danger) !important;
+    border: 1px solid var(--yadl-danger) !important;
+    color: #fff !important;
+    text-shadow: none !important;
+    box-shadow: none !important;
+    border-radius: 2px !important;
+    transition: 0.2s;
+    padding: 0 15px !important;
+    height: 34px !important;
+    line-height: normal !important; /* Flex ile ortalamak için */
+    display: inline-flex !important;
+    align-items: center !important; /* Dikey ortalama */
+    justify-content: center !important;
+    gap: 6px; /* İkon ile yazı arası boşluk */
+    text-decoration: none !important;
+    font-weight: 500 !important;
+    cursor: pointer;
+}
+
+#yadl-bulk-delete:hover {
+    background: var(--yadl-danger-hover) !important;
+    border-color: var(--yadl-danger-hover) !important;
+    color: #fff !important;
+}
+
+#yadl-bulk-delete:focus {
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+/* Silme Butonu İkon Hizalaması */
+#yadl-bulk-delete .dashicons {
+    font-size: 18px !important;
+    width: 18px !important;
+    height: 18px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    margin: 0 !important;
+    position: relative;
+    top: auto !important;
+}
 
 /* --- 6. ITEM CONTAINER --- */
 #yadl-file-container, #yadl-category-container { 
@@ -160,7 +207,7 @@ input:checked + .slider:before { transform: translateX(16px); }
 
 .yadl-no-results { text-align: center; padding: 60px 20px; color: #777; background: #fff; border: 1px dashed #ccc; border-radius: 4px; }
 
-/* ORTAK ITEM STİLİ - Z-INDEX DÜZELTMESİ (KARTLAR DOĞAL AKIŞTA) */
+/* ORTAK ITEM STİLİ */
 .yadl-item { 
     background: #fff; 
     border: 1px solid #e0e0e0; 
@@ -169,7 +216,6 @@ input:checked + .slider:before { transform: translateX(16px); }
     cursor: pointer; 
     transition: border-color 0.2s; 
     box-sizing: border-box; 
-    /* z-index kaldırıldı */
 }
 .yadl-item:hover { border-color: #999; }
 .yadl-item.selected { border-color: var(--yadl-primary); background-color: var(--yadl-selected-bg); box-shadow: 0 0 0 1px var(--yadl-primary); }
@@ -214,7 +260,7 @@ input:checked + .slider:before { transform: translateX(16px); }
 .yadl-view-list .yadl-item-actions { margin-left: auto; display: flex; gap: 5px; opacity: 0; }
 .yadl-view-list .yadl-item:hover .yadl-item-actions { opacity: 1; }
 
-/* YENİ: KATEGORİ TREE STİLLERİ (KESİN ÇÖZÜM: ÇİZGİLER ARKADA) */
+/* KATEGORİ TREE STİLLERİ */
 .yadl-category-item { position: relative; }
 .yadl-category-item.level-1 { margin-left: 35px; }
 .yadl-category-item.level-2 { margin-left: 70px; }
@@ -225,12 +271,12 @@ input:checked + .slider:before { transform: translateX(16px); }
     content: '';
     position: absolute;
     left: -20px;
-    top: -30px; /* Yukarıya, önceki kartın arkasına kadar uzanır */
-    height: calc(50% + 30px); /* Merkeze kadar in */
+    top: -30px; 
+    height: calc(50% + 30px); 
     width: 2px;
     background: #3C4245;
     display: none;
-    z-index: -1; /* KARTIN ARKASINDA */
+    z-index: -1; 
 }
 
 /* Yatay Çizgi (Arkada Kalsın) */
@@ -239,11 +285,11 @@ input:checked + .slider:before { transform: translateX(16px); }
     position: absolute;
     left: -20px;
     top: 50%;
-    width: 25px; /* Karta kadar uzanıp arkasına girsin */
+    width: 25px; 
     height: 2px;
     background: #3C4245;
     display: none;
-    z-index: -1; /* KARTIN ARKASINDA */
+    z-index: -1; 
 }
 
 .yadl-category-item.level-1:before, .yadl-category-item.level-2:before, .yadl-category-item.level-3:before { display: block; }
