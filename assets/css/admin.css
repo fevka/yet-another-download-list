@@ -434,3 +434,195 @@ input:checked + .slider:before { transform: translateX(16px); }
     opacity: 1;
     margin-left: 6px;
 }
+/* --- SORTING STYLES --- */
+.sorting-active .yadl-item {
+    cursor: move !important;
+    border: 1px dashed #ccc;
+}
+
+.yadl-sortable-placeholder {
+    background: #f0f0f1;
+    border: 2px dashed #999;
+    height: 60px;
+    margin-bottom: 10px;
+}
+
+.yadl-view-grid .yadl-sortable-placeholder {
+    width: 23%;
+    display: inline-block;
+    vertical-align: top;
+}
+
+/* Sıralama modu açıkken hover efekti */
+.sorting-active .yadl-item:hover {
+    transform: none !important;
+    box-shadow: none !important;
+    background: #fff;
+}
+/* ==========================================================================
+   YENİ EKLENEN ÖZELLİKLER (Sıralama, Bildirim, İndirme Sayacı)
+   Bu kodları admin.css dosyasının en altına ekleyin.
+   ========================================================================== */
+
+/* --- 1. REORDER (SIRALAMA) BUTONU --- */
+/* Sizin istediğiniz Koyu Gri (#3C4245) ve Beyaz İkon tasarımı */
+.yadl-icon-btn {
+    background-color: #3C4245 !important;
+    color: #ffffff !important;
+    border: 1px solid #3C4245 !important;
+    width: 32px;
+    height: 32px;
+    padding: 0 !important;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    min-height: 30px !important;
+    border-radius: 4px;
+    transition: all 0.3s ease;
+    margin-right: 10px; /* Diğer elemanlarla mesafe */
+    cursor: pointer;
+}
+
+.yadl-icon-btn i, 
+.yadl-icon-btn span {
+    font-size: 16px;
+    line-height: 1;
+    color: #ffffff !important;
+}
+
+/* Mouse üzerine gelince (Hover) */
+.yadl-icon-btn:hover {
+    background-color: #2c3336 !important; /* Hafif koyu ton */
+    border-color: #2c3336 !important;
+    color: #ffffff !important;
+    transform: translateY(-1px);
+}
+
+/* Tıklandığında / Aktif Olduğunda */
+.yadl-icon-btn:focus,
+.yadl-icon-btn.active {
+    background-color: #3C4245 !important;
+    border-color: #3C4245 !important;
+    color: #ffffff !important;
+    box-shadow: none !important;
+    outline: none !important;
+}
+
+/* --- 2. BİLDİRİM KUTUSU (TOAST NOTIFICATION) --- */
+/* Ekranın altında çıkan "Sıralama Modu Aktif" uyarısı */
+.yadl-sort-notice {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    background-color: #3C4245; /* Sizin renk */
+    color: #fff;
+    padding: 12px 24px;
+    border-radius: 6px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    z-index: 99999;
+    font-size: 14px;
+    font-weight: 500;
+    display: none; /* JS ile açılır */
+    align-items: center;
+    gap: 10px;
+    animation: yadlSlideUp 0.3s ease-out;
+}
+
+.yadl-sort-notice .dashicons {
+    color: #fff;
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+}
+
+@keyframes yadlSlideUp {
+    from { bottom: -50px; opacity: 0; }
+    to { bottom: 30px; opacity: 1; }
+}
+
+/* --- 3. SÜRÜKLE & BIRAK EFEKTLERİ --- */
+.sorting-active .yadl-item {
+    cursor: move !important; /* Taşıma ikonu */
+    border: 1px dashed #999;
+    background: #fcfcfc;
+}
+
+/* Sürüklenen öğenin gideceği boşluk */
+.yadl-sortable-placeholder {
+    background: #f0f0f1;
+    border: 2px dashed #3C4245;
+    height: 60px;
+    margin-bottom: 10px;
+    border-radius: 4px;
+    visibility: visible !important;
+}
+
+/* Grid görünümü için placeholder ayarı */
+.yadl-view-grid .yadl-sortable-placeholder {
+    width: 23%;
+    display: inline-block;
+    vertical-align: top;
+    margin: 0 1% 1% 0;
+}
+
+/* --- 4. İNDİRME SAYACI (BADGE) --- */
+.yadl-stat-badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    background: #3C4245;
+    border: 1px solid #3C4245;
+    border-radius: 4px;
+    padding: 0 8px;
+    height: 32px;
+    min-width: 32px;
+    font-size: 14px;
+    cursor: default;
+    overflow: hidden;
+    white-space: nowrap;
+    transition: all 0.3s ease;
+    box-sizing: border-box;
+    z-index: 10;
+}
+
+/* Liste modunda badge konumu */
+.yadl-view-list .yadl-stat-badge {
+    position: static;
+    margin-right: 15px;
+}
+
+.yadl-stat-badge i {
+    font-size: 14px;
+    color: #ffffff;
+    min-width: 16px;
+    text-align: center;
+}
+
+/* Rakamı varsayılan olarak gizle */
+.yadl-stat-badge .yadl-stat-count {
+    max-width: 0;
+    opacity: 0;
+    overflow: hidden;
+    margin-left: 0;
+    font-weight: 500;
+    color: #ffffff;
+    transition: all 0.3s ease;
+    display: inline-block;
+}
+
+/* Mouse üzerine gelince rakamı göster */
+.yadl-stat-badge:hover {
+    min-width: 60px; /* Rakam sığacak kadar genişle */
+    background: #2c3336;
+}
+
+.yadl-stat-badge:hover .yadl-stat-count {
+    max-width: 50px;
+    opacity: 1;
+    margin-left: 6px;
+}
