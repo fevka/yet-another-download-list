@@ -1,6 +1,6 @@
 <?php
 /**
- * Shortcode Handler - Security Improved
+ * Shortcode Handler - Fixed Query & Filter Logic
  * @package Yet_Another_Download_List
  */
 
@@ -129,6 +129,7 @@ class YADL_Shortcode {
 
         $output = '<div class="yadl-container yadl-theme-'.$theme.'">';
 
+        // FİLTRE VE ARAMA ÇUBUĞU OLUŞTURMA
         if ((isset($opt['show_search']) && $opt['show_search']) || (isset($opt['show_filter']) && $opt['show_filter'])) {
             $output .= '<div class="yadl-toolbar">';
             
@@ -137,12 +138,23 @@ class YADL_Shortcode {
             }
             
             if (isset($opt['show_filter']) && $opt['show_filter']) {
-                $args_cat = array('taxonomy' => 'yadl_category', 'parent' => 0, 'hide_empty' => true);
-                $parents = get_terms($args_cat);
+                $parents = array();
+                
+                // ÖNEMLİ DÜZELTME: Eğer shortcode ile özel kategori (tissin-tr) istendiyse,
+                // filtre menüsüne SADECE o kategoriyi koy. Başkalarını getirme.
+                if ($target_cat_slug !== 'all') {
+                    $target_term = get_term_by('slug', $target_cat_slug, 'yadl_category');
+                    if ($target_term && !is_wp_error($target_term)) {
+                        $parents = array($target_term); // Sadece hedef kategoriyi listeye al
+                    }
+                } else {
+                    // Eğer hepsi isteniyorsa normal akış
+                    $args_cat = array('taxonomy' => 'yadl_category', 'parent' => 0, 'hide_empty' => true);
+                    $parents = get_terms($args_cat);
+                }
                 
                 $output .= '<div class="yadl-filter-group"><select id="yadl-parent-filter" onchange="yadlUpdateSubcats()">';
-                // KALDIRILDI: "Tüm Kategoriler" seçeneği artık yok.
-                // $output .= '<option value="all">'.__('All Categories', 'yet-another-download-list').'</option>';
+                // "Tüm Kategoriler" seçeneği zaten kaldırılmıştı
                 
                 if (!is_wp_error($parents) && !empty($parents)) {
                     foreach($parents as $p) {
@@ -155,6 +167,7 @@ class YADL_Shortcode {
             $output .= '</div>';
         }
 
+        // --- WP QUERY (İÇERİK SORGUSU) ---
         $args = array(
             'post_type' => 'yadl_download',
             'posts_per_page' => -1,
@@ -168,14 +181,22 @@ class YADL_Shortcode {
             $args['post__in'] = array($target_id);
         } 
         elseif ($target_cat_slug !== 'all') { 
-            $args['tax_query'] = array(
-                array(
-                    'taxonomy' => 'yadl_category',
-                    'field'    => 'slug',
-                    'terms'    => $target_cat_slug,
-                    'include_children' => true
-                )
-            );
+            // KRİTİK DÜZELTME: Slug'ı ID'ye çevirerek kesinlik sağla
+            $target_term = get_term_by('slug', $target_cat_slug, 'yadl_category');
+            
+            if ($target_term && !is_wp_error($target_term)) {
+                $args['tax_query'] = array(
+                    array(
+                        'taxonomy' => 'yadl_category',
+                        'field'    => 'term_id', // ID ile sorgula (En güvenlisi)
+                        'terms'    => $target_term->term_id,
+                        'include_children' => true
+                    )
+                );
+            } else {
+                // Kategori bulunamazsa hiçbir şey getirme
+                $args['post__in'] = array(0); 
+            }
         }
 
         $query = new WP_Query($args);
@@ -199,7 +220,7 @@ class YADL_Shortcode {
                 
                 $cats = get_the_terms($id, 'yadl_category');
                 $class_list = ''; 
-                // Derinlik desteği (Deep Level Support)
+                
                 if($cats && !is_wp_error($cats)) { 
                     foreach($cats as $c) { 
                         $class_list .= ' cat-'.$c->slug; 
@@ -243,7 +264,8 @@ class YADL_Shortcode {
         }
         $output .= '</div></div>';
 
-        $cat_map = self::get_category_map();
+        // JS İÇİN KATEGORİ HARİTASI (Düzeltildi)
+        $cat_map = self::get_category_map($target_cat_slug);
         
         $output .= '<script>
             var yadlHierarchy = ' . json_encode($cat_map) . ';
@@ -295,12 +317,24 @@ class YADL_Shortcode {
         return $output;
     }
 
-    private static function get_category_map() {
+    // --- HARİTA FONKSİYONU GÜNCELLENDİ ---
+    private static function get_category_map($root_slug = 'all') {
         $h = array(); 
-        $ps = get_terms(array('taxonomy'=>'yadl_category','parent'=>0,'hide_empty'=>true));
         
-        if(!is_wp_error($ps) && !empty($ps)) {
-            foreach($ps as $p){ 
+        $terms_to_process = array();
+        
+        if ($root_slug === 'all') {
+            $terms_to_process = get_terms(array('taxonomy'=>'yadl_category','parent'=>0,'hide_empty'=>true));
+        } else {
+            // Sadece spesifik kategori ve onun çocuklarını haritala
+            $t = get_term_by('slug', $root_slug, 'yadl_category');
+            if ($t && !is_wp_error($t)) {
+                $terms_to_process[] = $t;
+            }
+        }
+        
+        if(!empty($terms_to_process) && !is_wp_error($terms_to_process)) {
+            foreach($terms_to_process as $p){ 
                 $h[$p->slug] = array(); 
                 
                 $cs = get_terms(array(
