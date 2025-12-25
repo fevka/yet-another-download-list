@@ -382,3 +382,55 @@ input:checked + .slider:before { transform: translateX(16px); }
     .yadl-search-wrap { width: 100%; margin-top: 10px; }
     .yadl-filter-wrap select { width: 100%; }
 }
+/* --- YENİLENMİŞ CSS: Download Stat Badge --- */
+.yadl-stat-badge {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff; /* İkon ve yazı beyaz */
+    background: #3C4245; /* Arka plan koyu gri */
+    border: 1px solid #3C4245; /* Kenarlık aynı renk */
+    border-radius: 4px;
+    padding: 0 8px;
+    height: 32px; 
+    min-width: 32px; 
+    margin: 0 10px 0 0; 
+    font-size: 14px;
+    cursor: default; /* Soru işareti kaldırıldı, normal ok */
+    overflow: hidden;
+    white-space: nowrap;
+    transition: all 0.3s ease;
+    box-sizing: border-box;
+}
+
+.yadl-stat-badge i {
+    font-size: 16px;
+    color: #ffffff; /* İkon rengi beyaz */
+    min-width: 16px;
+    text-align: center;
+}
+
+/* Rakamı varsayılan olarak gizle */
+.yadl-stat-badge .yadl-stat-count {
+    max-width: 0;
+    opacity: 0;
+    overflow: hidden;
+    margin-left: 0;
+    font-weight: 500;
+    color: #ffffff; /* Rakam rengi beyaz */
+    transition: all 0.3s ease;
+    display: inline-block;
+}
+
+/* Hover olunca rakamı göster */
+.yadl-stat-badge:hover {
+    min-width: 70px; 
+    background: #2c3336; /* Hover'da hafifçe daha koyu bir ton */
+    border-color: #2c3336;
+}
+
+.yadl-stat-badge:hover .yadl-stat-count {
+    max-width: 50px; 
+    opacity: 1;
+    margin-left: 6px;
+}
