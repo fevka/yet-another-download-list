@@ -1,6 +1,6 @@
 <?php
 /**
- * Shortcode Handler - Download Tracking Enabled & CSS Fix
+ * Shortcode Handler - Download Tracking Enabled
  * @package Yet_Another_Download_List
  */
 
@@ -20,8 +20,7 @@ class YADL_Shortcode {
     public static function assets() {
         wp_enqueue_style('font-awesome', 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css', array(), '6.5.1');
         wp_enqueue_style('dashicons');
-        // Version arttırıldı (cache bust)
-        wp_enqueue_style('yadl-style', YADL_URL . 'assets/css/style.css', array(), time());
+        wp_enqueue_style('yadl-style', YADL_URL . 'assets/css/style.css', array(), YADL_VERSION);
         wp_enqueue_script('jquery');
 
         $opt = get_option('yadl_options');
@@ -29,7 +28,12 @@ class YADL_Shortcode {
         self::generate_inline_css($opt);
     }
 
+    // ... (generate_inline_css fonksiyonu AYNEN kalacak, burayı atlıyorum) ...
+    // Lütfen generate_inline_css kodunu önceki dosyanızdan koruyun.
     private static function generate_inline_css($opt) {
+        // ... (Eski kodlar buraya gelecek) ...
+        // Kısaltmak için burayı tekrar yazmıyorum, önceki adımdaki CSS kodunuzu kullanın.
+        // Sadece aşağıdaki render ve ajax_frontend_fetch değişiyor.
         $theme = $opt['selected_theme'] ?? 'modern-card';
         $is_anim = isset($opt['enable_animation']) && $opt['enable_animation'];
         $primary = !empty($opt['primary_color']) ? $opt['primary_color'] : '#007cba';
@@ -101,16 +105,12 @@ class YADL_Shortcode {
         .yadl-pagination a:hover { background: #f0f0f0; }
         .yadl-loading-overlay { text-align:center; padding:20px; color:#666; display:none; }";
 
-        // DÜZELTME: wp_unslash ile CSS'i temizle
-        if (!empty($opt['custom_css'])) {
-            $css .= wp_unslash($opt['custom_css']);
-        }
-        
+        if (!empty($opt['custom_css'])) $css .= $opt['custom_css'];
         wp_add_inline_style('yadl-style', $css);
     }
 
     public static function ajax_frontend_fetch() {
-        // ... (AJAX kodları aynen kalıyor) ...
+        // ... (Giriş değişkenleri aynı) ...
         $search = isset($_POST['search']) ? sanitize_text_field($_POST['search']) : '';
         $cat_slug = isset($_POST['category']) ? sanitize_text_field($_POST['category']) : 'all';
         $paged = isset($_POST['paged']) ? intval($_POST['paged']) : 1;
@@ -164,6 +164,7 @@ class YADL_Shortcode {
                 $html .= '<h4 class="yadl-title">'.esc_html(get_the_title()).'</h4>';
                 $html .= '<div class="yadl-meta">' . $info_html . '<span class="yadl-file-info">'.strtoupper($info['ext']).$size_html.'</span></div>';
                 $html .= '</div>';
+                // 'download' attribute kaldırıldı çünkü redirect olacak
                 $html .= '<div class="yadl-action-area"><a href="'.$download_link.'" class="yadl-modern-btn" target="_blank">'.$btn_label.'</a></div>';
                 $html .= '</div>';
             }
@@ -190,7 +191,7 @@ class YADL_Shortcode {
     }
 
     public static function render($atts) {
-        // ... (Render kodları aynen kalıyor) ...
+        // ... (Giriş kısımları aynı) ...
         $atts = shortcode_atts(array('category' => 'all', 'kategori' => '', 'id' => 0, 'limit' => 50), $atts);
         if (!empty($atts['kategori'])) $atts['category'] = $atts['kategori'];
 

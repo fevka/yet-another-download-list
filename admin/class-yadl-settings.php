@@ -17,8 +17,9 @@ class YADL_Settings {
     }
 
     public static function register_settings() {
-        register_setting('yadl_opt_group', 'yadl_options', array(__CLASS__, 'sanitize_settings'));
+        register_setting('yadl_opt_group', 'yadl_options');
 
+        // MEVCUT AYARLAR (KORUNDU)
         // TAB 1: GENERAL
         add_settings_section('yadl_sec_general', '', null, 'yadl-tab-general');
         self::add_field('show_search', __('Show Search Bar', 'yet-another-download-list'), 'checkbox', 'yadl_sec_general', 'yadl-tab-general');
@@ -95,21 +96,6 @@ class YADL_Settings {
         self::add_field('custom_css', __('Custom CSS Code', 'yet-another-download-list'), 'textarea', 'yadl_sec_css', 'yadl-tab-css');
     }
 
-    public static function sanitize_settings($input) {
-        $new_input = array();
-        if(is_array($input)) {
-            foreach($input as $key => $val) {
-                if($key === 'custom_css') {
-                    // CSS için özel temizlik (ham bırak)
-                    $new_input[$key] = $val; 
-                } else {
-                    $new_input[$key] = sanitize_text_field($val);
-                }
-            }
-        }
-        return $new_input;
-    }
-
     private static function add_heading($id, $label, $section, $page, $class_group) {
         add_settings_field('heading_' . $id, '', array(__CLASS__, 'render_heading'), $page, $section, array('label' => $label, 'class_group' => $class_group));
     }
@@ -158,30 +144,7 @@ class YADL_Settings {
                 echo "<input type='text' name='$name' value='".esc_attr($val)."' class='regular-text yadl-input'/>";
                 break;
             case 'textarea':
-                // DÜZELTME: rows 25'e çıkarıldı (Daha uzun kutu)
-                echo "<textarea name='$name' rows='25' class='large-text code'>".esc_textarea($val)."</textarea>";
-                
-                if ($args['id'] === 'custom_css') {
-                    echo '<div class="description" style="margin-top: 15px; background: #fff; border: 1px solid #ddd; padding: 15px; border-radius: 4px;">';
-                    echo '<strong>' . __('Custom CSS Helper:', 'yet-another-download-list') . '</strong><p>' . __('Override default styles here. Use !important to force changes.', 'yet-another-download-list') . '</p>';
-                    
-                    echo '<div style="margin-bottom:10px;">';
-                    echo '<strong>' . __('1. Card Background:', 'yet-another-download-list') . '</strong>';
-                    echo '<pre style="background:#f6f7f7; padding:10px; margin-top:5px; border-radius:3px; user-select:all;">.yadl-card { background-color: #f9f9f9 !important; border: 1px solid red !important; }</pre>';
-                    echo '</div>';
-                    
-                    echo '<div style="margin-bottom:10px;">';
-                    echo '<strong>' . __('2. Title Style:', 'yet-another-download-list') . '</strong>';
-                    echo '<pre style="background:#f6f7f7; padding:10px; margin-top:5px; border-radius:3px; user-select:all;">.yadl-title { color: #d63638 !important; font-size: 20px !important; }</pre>';
-                    echo '</div>';
-                    
-                    echo '<div>';
-                    echo '<strong>' . __('3. Button Style:', 'yet-another-download-list') . '</strong>';
-                    echo '<pre style="background:#f6f7f7; padding:10px; margin-top:5px; border-radius:3px; user-select:all;">.yadl-modern-btn { background-color: #000 !important; border-radius: 0 !important; }</pre>';
-                    echo '</div>';
-                    
-                    echo '</div>';
-                }
+                echo "<textarea name='$name' rows='8' class='large-text code'>".esc_textarea($val)."</textarea>";
                 break;
             default:
                 echo "<input type='text' name='$name' value='".esc_attr($val)."' class='regular-text yadl-input'/>";
@@ -224,8 +187,8 @@ class YADL_Settings {
                             <p class="description"><?php _e('Use this if you see missing file sizes on your list.', 'yet-another-download-list'); ?></p>
                             
                             <div style="margin-top:20px;">
-                                <button type="button" id="yadl-start-scan" class="button button-primary">
-                                    <span class="dashicons dashicons-update"></span> 
+                                <button type="button" id="yadl-start-scan" class="button button-primary button-large" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding-top: 5px; padding-bottom: 5px;">
+                                    <span class="dashicons dashicons-update" style="margin: 0; line-height: 1;"></span> 
                                     <span><?php _e('Scan & Update All Files', 'yet-another-download-list'); ?></span>
                                 </button>
                             </div>
