@@ -1,9 +1,4 @@
 <?php
-/**
- * Shortcode Handler - Download Tracking Enabled
- * @package Yet_Another_Download_List
- */
-
 defined('ABSPATH') || exit;
 
 class YADL_Shortcode {
@@ -28,18 +23,28 @@ class YADL_Shortcode {
         self::generate_inline_css($opt);
     }
 
-    // ... (generate_inline_css fonksiyonu AYNEN kalacak, burayı atlıyorum) ...
-    // Lütfen generate_inline_css kodunu önceki dosyanızdan koruyun.
     private static function generate_inline_css($opt) {
-        // ... (Eski kodlar buraya gelecek) ...
-        // Kısaltmak için burayı tekrar yazmıyorum, önceki adımdaki CSS kodunuzu kullanın.
-        // Sadece aşağıdaki render ve ajax_frontend_fetch değişiyor.
         $theme = $opt['selected_theme'] ?? 'modern-card';
         $is_anim = isset($opt['enable_animation']) && $opt['enable_animation'];
+        
         $primary = !empty($opt['primary_color']) ? $opt['primary_color'] : '#007cba';
+        $icon_col = !empty($opt['icon_color']) ? $opt['icon_color'] : '#007cba';
         $hover   = !empty($opt['hover_color']) ? $opt['hover_color'] : '#005a87';
+        
+        $card_bg  = !empty($opt['card_bg_color']) ? $opt['card_bg_color'] : '#ffffff';
+        $title_col = !empty($opt['title_color']) ? $opt['title_color'] : '#1e293b';
+        $text_col  = !empty($opt['text_color']) ? $opt['text_color'] : '#64748b';
+        
+        $badge_bg = !empty($opt['badge_bg_color']) ? $opt['badge_bg_color'] : '#f1f5f9';
+        if (isset($opt['badge_bg_transparent']) && $opt['badge_bg_transparent']) { $badge_bg = 'transparent'; }
+        $badge_txt = !empty($opt['badge_text_color']) ? $opt['badge_text_color'] : '#475569';
+        
+        $div_col = !empty($opt['divider_color']) ? $opt['divider_color'] : '#cbd5e1';
+        $div_width = (isset($opt['divider_bold']) && $opt['divider_bold']) ? '3px' : '1px';
+
         $btn_txt = !empty($opt['btn_text_color']) ? $opt['btn_text_color'] : '#ffffff';
         $btn_hvr_txt = !empty($opt['btn_text_hover_color']) ? $opt['btn_text_hover_color'] : '#ffffff';
+        
         $color_dur = !empty($opt['hover_transition']) ? $opt['hover_transition'] : '0.3';
         
         $radius = '8px'; $padding = '10px 20px'; $font_size = '16px'; $shadow = '0.1'; 
@@ -88,15 +93,17 @@ class YADL_Shortcode {
         $css_color_dur = $is_anim ? "{$color_dur}s" : '0s';
 
         $css = ":root {
-            --yadl-primary: {$primary}; --yadl-hover: {$hover};
+            --yadl-primary: {$primary}; --yadl-icon-color: {$icon_col}; --yadl-hover: {$hover};
+            --yadl-card-bg: {$card_bg};
+            --yadl-title-color: {$title_col}; --yadl-text-color: {$text_col};
+            --yadl-badge-bg: {$badge_bg}; --yadl-badge-text: {$badge_txt};
+            --yadl-divider-color: {$div_col}; --yadl-divider-width: {$div_width};
             --yadl-btn-text: {$btn_txt}; --yadl-btn-hover-text: {$btn_hvr_txt};
-            --yadl-t-color: {$css_color_dur};
-            --yadl-btn-transform: {$btn_transform_val};
+            --yadl-t-color: {$css_color_dur}; --yadl-btn-transform: {$btn_transform_val};
             --yadl-shadow: {$shadow}; --yadl-radius: {$radius}; --yadl-padding: {$padding};
             --yadl-font-size: {$font_size}; 
             --yadl-title-weight: {$title_weight}; --yadl-title-style: {$title_style};
-            --yadl-border: {$border_width};
-            --yadl-border-color: {$border_color}; --yadl-row-bg: {$row_bg};
+            --yadl-border: {$border_width}; --yadl-border-color: {$border_color}; --yadl-row-bg: {$row_bg};
             --yadl-sub-size: {$sub_size}; --yadl-sub-weight: {$sub_weight}; --yadl-sub-style: {$sub_style};
         }
         .yadl-pagination { margin-top: 20px; text-align: center; display:flex; justify-content:center; gap:5px; } 
@@ -110,7 +117,6 @@ class YADL_Shortcode {
     }
 
     public static function ajax_frontend_fetch() {
-        // ... (Giriş değişkenleri aynı) ...
         $search = isset($_POST['search']) ? sanitize_text_field($_POST['search']) : '';
         $cat_slug = isset($_POST['category']) ? sanitize_text_field($_POST['category']) : 'all';
         $paged = isset($_POST['paged']) ? intval($_POST['paged']) : 1;
@@ -141,6 +147,7 @@ class YADL_Shortcode {
         $opt = get_option('yadl_options');
         $raw_btn_label = !empty($opt['btn_custom_text']) ? $opt['btn_custom_text'] : 'Download';
         $btn_label = function_exists('pll__') ? pll__($raw_btn_label) : esc_html($raw_btn_label);
+        $show_copy = isset($opt['enable_copy_btn']) && $opt['enable_copy_btn'];
 
         if ($query->have_posts()) {
             while ($query->have_posts()) {
@@ -152,10 +159,12 @@ class YADL_Shortcode {
                 
                 $info = YADL_Helper::get_file_info($url);
                 $icon_html = (strpos($info['icon'], 'fa-') !== false) ? '<i class="'.$info['icon'].'"></i>' : '<span class="dashicons">&#x'.$info['icon'].';</span>';
-                $info_html = $info_text ? '<span>'.esc_html($info_text).'</span> <span class="yadl-divider">|</span> ' : '';
-                $size_html = $file_size ? ' <span class="sep">&bull;</span> '.$file_size : '';
+                
+                // BOŞLUKLAR SİLİNDİ, CSS MARGIN İLE YÖNETİLECEK
+                $info_html = $info_text ? '<span>'.esc_html($info_text).'</span><span class="yadl-divider"></span>' : '';
+                // Bullet için de boşluklar silindi
+                $size_html = $file_size ? '<span class="sep">&bull;</span>'.$file_size : '';
 
-                // YENİ: İndirme Takip Linki (?yadl_download_id=...)
                 $download_link = home_url('?yadl_download_id=' . $id);
 
                 $html .= '<div class="yadl-card" data-title="'.esc_attr(get_the_title()).'">';
@@ -164,8 +173,14 @@ class YADL_Shortcode {
                 $html .= '<h4 class="yadl-title">'.esc_html(get_the_title()).'</h4>';
                 $html .= '<div class="yadl-meta">' . $info_html . '<span class="yadl-file-info">'.strtoupper($info['ext']).$size_html.'</span></div>';
                 $html .= '</div>';
-                // 'download' attribute kaldırıldı çünkü redirect olacak
-                $html .= '<div class="yadl-action-area"><a href="'.$download_link.'" class="yadl-modern-btn" target="_blank">'.$btn_label.'</a></div>';
+                
+                $html .= '<div class="yadl-action-area">';
+                $html .= '<a href="'.$download_link.'" class="yadl-modern-btn" target="_blank">'.$btn_label.'</a>';
+                if ($show_copy) {
+                    $html .= '<button type="button" class="yadl-copy-btn" data-link="'.$download_link.'" title="'.__('Copy Link', 'yet-another-download-list').'"><i class="fa-regular fa-copy"></i></button>';
+                }
+                $html .= '</div>';
+                
                 $html .= '</div>';
             }
             wp_reset_postdata();
@@ -191,7 +206,6 @@ class YADL_Shortcode {
     }
 
     public static function render($atts) {
-        // ... (Giriş kısımları aynı) ...
         $atts = shortcode_atts(array('category' => 'all', 'kategori' => '', 'id' => 0, 'limit' => 50), $atts);
         if (!empty($atts['kategori'])) $atts['category'] = $atts['kategori'];
 
@@ -199,6 +213,7 @@ class YADL_Shortcode {
         $theme = $opt['selected_theme'] ?? 'modern-card';
         $raw_btn_label = !empty($opt['btn_custom_text']) ? $opt['btn_custom_text'] : 'Download';
         $btn_label = function_exists('pll__') ? pll__($raw_btn_label) : esc_html($raw_btn_label);
+        $show_copy = isset($opt['enable_copy_btn']) && $opt['enable_copy_btn'];
 
         $target_cat_slug = $atts['category'];
         $target_id = intval($atts['id']);
@@ -209,7 +224,6 @@ class YADL_Shortcode {
         $unique_id = uniqid('yadl-');
         $output = '<div class="yadl-container yadl-theme-'.$theme.'" id="'.$unique_id.'">';
 
-        // --- TOOLBAR ---
         if ((isset($opt['show_search']) && $opt['show_search']) || (isset($opt['show_filter']) && $opt['show_filter'])) {
             $output .= '<div class="yadl-toolbar">';
             if (isset($opt['show_search']) && $opt['show_search']) {
@@ -236,7 +250,6 @@ class YADL_Shortcode {
             $output .= '</div>';
         }
 
-        // --- İLK YÜKLEME ---
         $args = array(
             'post_type' => 'yadl_download',
             'posts_per_page' => $limit,
@@ -269,16 +282,23 @@ class YADL_Shortcode {
                 $info = YADL_Helper::get_file_info($url);
                 
                 $icon_html = (strpos($info['icon'], 'fa-') !== false) ? '<i class="'.$info['icon'].'"></i>' : '<span class="dashicons">&#x'.$info['icon'].';</span>';
-                $info_html = $info_text ? '<span>'.esc_html($info_text).'</span> <span class="yadl-divider">|</span> ' : '';
-                $size_html = $file_size ? ' <span class="sep">&bull;</span> '.$file_size : '';
+                
+                // BOŞLUKLAR SİLİNDİ
+                $info_html = $info_text ? '<span>'.esc_html($info_text).'</span><span class="yadl-divider"></span>' : '';
+                $size_html = $file_size ? '<span class="sep">&bull;</span>'.$file_size : '';
 
-                // YENİ: İndirme Takip Linki
                 $download_link = home_url('?yadl_download_id=' . $id);
 
                 $output .= '<div class="yadl-card" data-title="'.esc_attr(get_the_title()).'">';
                 $output .= '<div class="yadl-icon-area">'.$icon_html.'</div>';
                 $output .= '<div class="yadl-content-area"><h4 class="yadl-title">'.esc_html(get_the_title()).'</h4><div class="yadl-meta">' . $info_html . '<span class="yadl-file-info">'.strtoupper($info['ext']).$size_html.'</span></div></div>';
-                $output .= '<div class="yadl-action-area"><a href="'.$download_link.'" class="yadl-modern-btn" target="_blank">'.$btn_label.'</a></div>';
+                
+                $output .= '<div class="yadl-action-area">';
+                $output .= '<a href="'.$download_link.'" class="yadl-modern-btn" target="_blank">'.$btn_label.'</a>';
+                if ($show_copy) {
+                    $output .= '<button type="button" class="yadl-copy-btn" data-link="'.$download_link.'" title="'.__('Copy Link', 'yet-another-download-list').'"><i class="fa-regular fa-copy"></i></button>';
+                }
+                $output .= '</div>';
                 $output .= '</div>';
             }
             wp_reset_postdata();
@@ -304,12 +324,11 @@ class YADL_Shortcode {
             $output .= '</div>';
         }
         $output .= '</div>';
-        $output .= '</div>'; // end main container
+        $output .= '</div>';
 
         $cat_map = self::get_category_map($target_cat_slug);
         $ajax_url = admin_url('admin-ajax.php');
         
-        // JS Kodları (Aynen Kalıyor)
         $output .= "<script>
         (function($){
             $(document).ready(function(){
@@ -321,14 +340,35 @@ class YADL_Shortcode {
                 var currentCat = '$target_cat_slug';
                 var searchTimer;
 
+                \$wrapper.on('click', '.yadl-copy-btn', function(e){
+                    e.preventDefault();
+                    var link = $(this).data('link');
+                    var \$btn = $(this);
+                    var originalHtml = \$btn.html();
+                    if(navigator.clipboard) {
+                        navigator.clipboard.writeText(link).then(function() {
+                            \$btn.html('<i class=\"fa-solid fa-check\" style=\"color:var(--yadl-primary);\"></i>');
+                            setTimeout(function(){ \$btn.html(originalHtml); }, 2000);
+                        });
+                    } else {
+                        var tempInput = document.createElement('input');
+                        tempInput.value = link;
+                        document.body.appendChild(tempInput);
+                        tempInput.select();
+                        document.execCommand('copy');
+                        document.body.removeChild(tempInput);
+                        \$btn.html('<i class=\"fa-solid fa-check\" style=\"color:var(--yadl-primary);\"></i>');
+                        setTimeout(function(){ \$btn.html(originalHtml); }, 2000);
+                    }
+                });
+
                 \$wrapper.find('.yadl-parent-filter').on('change', function(){
                     var val = $(this).val();
                     currentCat = val;
                     var \$childSelect = \$wrapper.find('.yadl-child-filter');
-                    var allText = '".__('All Subcategories', 'yet-another-download-list')."';
                     
                     if(val !== 'all' && hierarchy[val] && hierarchy[val].length > 0) { 
-                        var options = '<option value=\"all\">' + allText + '</option>';
+                        var options = '<option value=\"all\">".__('All Subcategories', 'yet-another-download-list')."</option>';
                         hierarchy[val].forEach(function(i){ options += '<option value=\"'+i.slug+'\">'+i.name+'</option>'; });
                         \$childSelect.html(options).show();
                     } else { 
@@ -336,6 +376,15 @@ class YADL_Shortcode {
                     }
                     yadlAjaxFetch(1);
                 });
+
+                var initialParent = \$wrapper.find('.yadl-parent-filter').val();
+                if(initialParent !== 'all' && hierarchy[initialParent] && hierarchy[initialParent].length > 0) {
+                     var \$childSelect = \$wrapper.find('.yadl-child-filter');
+                     var allText = '".__('All Subcategories', 'yet-another-download-list')."';
+                     var options = '<option value=\"all\">' + allText + '</option>';
+                     hierarchy[initialParent].forEach(function(i){ options += '<option value=\"'+i.slug+'\">'+i.name+'</option>'; });
+                     \$childSelect.html(options).show();
+                }
 
                 \$wrapper.find('.yadl-child-filter').on('change', function(){
                     var val = $(this).val();
@@ -387,14 +436,6 @@ class YADL_Shortcode {
                         }
                     });
                 }
-                var initialParent = \$wrapper.find('.yadl-parent-filter').val();
-                if(initialParent !== 'all' && hierarchy[initialParent] && hierarchy[initialParent].length > 0) {
-                     var \$childSelect = \$wrapper.find('.yadl-child-filter');
-                     var allText = '".__('All Subcategories', 'yet-another-download-list')."';
-                     var options = '<option value=\"all\">' + allText + '</option>';
-                     hierarchy[initialParent].forEach(function(i){ options += '<option value=\"'+i.slug+'\">'+i.name+'</option>'; });
-                     \$childSelect.html(options).show();
-                }
             });
         })(jQuery);
         </script>";
@@ -403,10 +444,30 @@ class YADL_Shortcode {
 
     private static function get_category_map($root_slug = 'all') {
         $h = array(); $terms_to_process = array();
-        if ($root_slug === 'all') { $terms_to_process = get_terms(array('taxonomy'=>'yadl_category','parent'=>0,'hide_empty'=>true)); } 
-        else { $t = get_term_by('slug', $root_slug, 'yadl_category'); if ($t && !is_wp_error($t)) { $terms_to_process[] = $t; } }
+        
+        if ($root_slug === 'all') { 
+            $terms_to_process = get_terms(array('taxonomy'=>'yadl_category','parent'=>0,'hide_empty'=>true)); 
+        } else { 
+            $t = get_term_by('slug', $root_slug, 'yadl_category'); 
+            if ($t && !is_wp_error($t)) { $terms_to_process[] = $t; } 
+        }
+
         if(!empty($terms_to_process) && !is_wp_error($terms_to_process)) {
-            foreach($terms_to_process as $p){ $h[$p->slug] = array(); $cs = get_terms(array('taxonomy'=>'yadl_category','child_of'=>$p->term_id,'hide_empty'=>true)); if(!is_wp_error($cs)) { foreach($cs as $c) { $h[$p->slug][] = array('slug'=>$c->slug, 'name'=>$c->name); } } }
+            foreach($terms_to_process as $p){ 
+                $h[$p->slug] = array(); 
+                $cs = get_terms(array(
+                    'taxonomy'=>'yadl_category',
+                    'child_of'=>$p->term_id,
+                    'hide_empty'=>true
+                )); 
+                if(!is_wp_error($cs)) { 
+                    foreach($cs as $c) { 
+                        if ($c->parent == $p->term_id) {
+                            $h[$p->slug][] = array('slug'=>$c->slug, 'name'=>$c->name); 
+                        }
+                    } 
+                } 
+            }
         }
         return $h;
     }
