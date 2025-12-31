@@ -1,6 +1,6 @@
 <?php
 /**
- * Admin File Manager (Dashboard Edit Modal Update)
+ * Admin File Manager (Dashboard Monochrome Update)
  * @package Yet_Another_Download_List
  */
 
@@ -175,15 +175,15 @@ class YADL_Admin {
             
             <div class="yadl-dashboard-widgets">
                 <div class="yadl-widget-card stat-card">
-                    <div class="stat-icon" style="background: #e3f2fd; color: #2196f3;"><i class="dashicons dashicons-download"></i></div>
+                    <div class="stat-icon"><i class="dashicons dashicons-download"></i></div>
                     <div class="stat-info"><h3><?php echo number_format_i18n($total_files); ?></h3><span><?php _e('Total Files', 'yet-another-download-list'); ?></span></div>
                 </div>
                 <div class="yadl-widget-card stat-card">
-                    <div class="stat-icon" style="background: #e8f5e9; color: #4caf50;"><i class="fa-solid fa-cloud-arrow-down"></i></div>
+                    <div class="stat-icon"><i class="fa-solid fa-cloud-arrow-down"></i></div>
                     <div class="stat-info"><h3><?php echo number_format_i18n($total_downloads); ?></h3><span><?php _e('Total Downloads', 'yet-another-download-list'); ?></span></div>
                 </div>
                 <div class="yadl-widget-card stat-card">
-                    <div class="stat-icon" style="background: #fff3e0; color: #ff9800;"><i class="dashicons dashicons-category"></i></div>
+                    <div class="stat-icon"><i class="dashicons dashicons-category"></i></div>
                     <div class="stat-info"><h3><?php echo number_format_i18n($total_cats); ?></h3><span><?php _e('Categories', 'yet-another-download-list'); ?></span></div>
                 </div>
             </div>

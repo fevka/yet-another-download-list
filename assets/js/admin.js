@@ -100,7 +100,7 @@ jQuery(document).ready(function($){
                 placeholder: 'yadl-sortable-placeholder',
                 connectWith: '#yadl-category-container .children, #yadl-category-container .yadl-dd-list', // Geçiş izni
                 cursor: 'move',
-                opacity: 0.7,
+                opacity: 0.9, // GÜNCELLENDİ: Daha az şeffaf (neredeyse opak)
                 tolerance: 'pointer', // Mouse ucuyla hedefleme
                 start: function(e, ui){
                     // Placeholder yüksekliğini ayarla
