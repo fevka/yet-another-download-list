@@ -1,6 +1,6 @@
 <?php
 /**
- * Admin File Manager (Final Fix: Delete Files Added)
+ * Admin File Manager (Dashboard Edit Modal Update)
  * @package Yet_Another_Download_List
  */
 
@@ -35,9 +35,14 @@ class YADL_Admin {
     }
 
     public static function register_menus() {
-        add_menu_page(__('YADL Files', 'yet-another-download-list'), __('YADL Files', 'yet-another-download-list'), 'manage_options', 'yadl-manager', array(__CLASS__, 'render_manager_page'), 'dashicons-download', 25);
-        add_submenu_page('yadl-manager', __('Categories', 'yet-another-download-list'), __('Categories', 'yet-another-download-list'), 'manage_categories', 'yadl-categories', array(__CLASS__, 'render_categories_page'));
-        add_submenu_page('yadl-manager', __('Settings', 'yet-another-download-list'), __('Settings', 'yet-another-download-list'), 'manage_options', 'yadl-settings', array('YADL_Settings', 'render_page'));
+        // Ana Menü: Dashboard
+        add_menu_page('YADL', 'YADL', 'manage_options', 'yadl-dashboard', array(__CLASS__, 'render_dashboard_page'), 'dashicons-download', 25);
+        
+        // Alt Menüler
+        add_submenu_page('yadl-dashboard', __('Dashboard', 'yet-another-download-list'), __('Dashboard', 'yet-another-download-list'), 'manage_options', 'yadl-dashboard', array(__CLASS__, 'render_dashboard_page'));
+        add_submenu_page('yadl-dashboard', __('YADL Files', 'yet-another-download-list'), __('Files', 'yet-another-download-list'), 'manage_options', 'yadl-manager', array(__CLASS__, 'render_manager_page'));
+        add_submenu_page('yadl-dashboard', __('Categories', 'yet-another-download-list'), __('Categories', 'yet-another-download-list'), 'manage_categories', 'yadl-categories', array(__CLASS__, 'render_categories_page'));
+        add_submenu_page('yadl-dashboard', __('Settings', 'yet-another-download-list'), __('Settings', 'yet-another-download-list'), 'manage_options', 'yadl-settings', array('YADL_Settings', 'render_page'));
     }
 
     public static function enqueue_assets($hook) {
@@ -95,10 +100,12 @@ class YADL_Admin {
         return $languages;
     }
 
-    public static function get_language_dropdown($id_attr) {
+    public static function get_language_dropdown($id_attr, $context = 'filter') {
         $languages = self::get_raw_languages(); 
         $html = '<select id="'.$id_attr.'" class="yadl-input-select">';
-        $html .= '<option value="">'.__('Show All Languages', 'yet-another-download-list').'</option>';
+        if ($context === 'filter') {
+            $html .= '<option value="">'.__('Show All Languages', 'yet-another-download-list').'</option>';
+        }
         $html .= '<option value="neutral">'.__('Neutral (All Languages)', 'yet-another-download-list').'</option>';
         if (!empty($languages)) { foreach ($languages as $lang) { $html .= '<option value="'.$lang->slug.'">'.$lang->name.'</option>'; } }
         $html .= '</select>';
@@ -106,7 +113,12 @@ class YADL_Admin {
     }
 
     private static function set_item_language($id, $lang_code, $type = 'post') {
-        if (empty($lang_code) || $lang_code === 'neutral') return;
+        if ($lang_code === 'neutral') {
+            $lang_code = ''; 
+        } elseif (empty($lang_code)) {
+            return;
+        }
+
         if (function_exists('pll_set_post_language') && $type === 'post') pll_set_post_language($id, $lang_code);
         elseif (function_exists('pll_set_term_language') && $type === 'term') pll_set_term_language($id, $lang_code);
         if (has_action('wpml_set_element_language_details')) { do_action('wpml_set_element_language_details', array('element_id'=>$id, 'element_type'=>($type==='post'?'post_yadl_download':'tax_yadl_category'), 'trid'=>false, 'language_code'=>$lang_code)); }
@@ -129,27 +141,157 @@ class YADL_Admin {
         return '';
     }
 
-    // --- AJAX HANDLERS ---
+    // --- DASHBOARD PAGE ---
+    public static function render_dashboard_page() {
+        global $wpdb;
+        
+        $total_files = wp_count_posts('yadl_download')->publish;
+        $total_cats = wp_count_terms(array('taxonomy' => 'yadl_category', 'hide_empty' => false));
+        
+        $total_downloads = $wpdb->get_var("SELECT SUM(meta_value) FROM $wpdb->postmeta WHERE meta_key = '_yadl_download_count'");
+        if (!$total_downloads) $total_downloads = 0;
 
-    // EKSİK OLAN SİLME FONKSİYONU EKLENDİ
+        $popular_args = array(
+            'post_type' => 'yadl_download',
+            'posts_per_page' => 5,
+            'meta_key' => '_yadl_download_count',
+            'orderby' => 'meta_value_num',
+            'order' => 'DESC',
+            'post_status' => 'publish'
+        );
+        $popular_query = new WP_Query($popular_args);
+
+        $recent_args = array(
+            'post_type' => 'yadl_download',
+            'posts_per_page' => 5,
+            'orderby' => 'date',
+            'order' => 'DESC',
+            'post_status' => 'publish'
+        );
+        $recent_query = new WP_Query($recent_args);
+        ?>
+        <div class="wrap yadl-admin-page-wrap">
+            <h1 class="wp-heading-inline"><?php _e('YADL Dashboard', 'yet-another-download-list'); ?></h1>
+            
+            <div class="yadl-dashboard-widgets">
+                <div class="yadl-widget-card stat-card">
+                    <div class="stat-icon" style="background: #e3f2fd; color: #2196f3;"><i class="dashicons dashicons-download"></i></div>
+                    <div class="stat-info"><h3><?php echo number_format_i18n($total_files); ?></h3><span><?php _e('Total Files', 'yet-another-download-list'); ?></span></div>
+                </div>
+                <div class="yadl-widget-card stat-card">
+                    <div class="stat-icon" style="background: #e8f5e9; color: #4caf50;"><i class="fa-solid fa-cloud-arrow-down"></i></div>
+                    <div class="stat-info"><h3><?php echo number_format_i18n($total_downloads); ?></h3><span><?php _e('Total Downloads', 'yet-another-download-list'); ?></span></div>
+                </div>
+                <div class="yadl-widget-card stat-card">
+                    <div class="stat-icon" style="background: #fff3e0; color: #ff9800;"><i class="dashicons dashicons-category"></i></div>
+                    <div class="stat-info"><h3><?php echo number_format_i18n($total_cats); ?></h3><span><?php _e('Categories', 'yet-another-download-list'); ?></span></div>
+                </div>
+            </div>
+
+            <div class="yadl-dashboard-tables">
+                <div class="yadl-widget-card table-card">
+                    <div class="card-header"><h2><?php _e('Most Downloaded Files', 'yet-another-download-list'); ?></h2></div>
+                    <div class="card-body">
+                        <?php if ($popular_query->have_posts()) : ?>
+                            <table class="yadl-simple-table">
+                                <thead><tr><th><?php _e('File Name', 'yet-another-download-list'); ?></th><th style="text-align:right;"><?php _e('Downloads', 'yet-another-download-list'); ?></th></tr></thead>
+                                <tbody>
+                                    <?php while ($popular_query->have_posts()) : $popular_query->the_post(); 
+                                        $id = get_the_ID();
+                                        $count = get_post_meta($id, '_yadl_download_count', true);
+                                        $url = get_post_meta($id, '_yadl_file_url', true);
+                                        $info = get_post_meta($id, '_yadl_file_info', true);
+                                        $terms = get_the_terms($id, 'yadl_category');
+                                        $cat_id = ($terms && !is_wp_error($terms) && !empty($terms)) ? $terms[0]->term_id : 0;
+                                        $pll = self::get_item_language($id, 'post');
+                                        if(empty($pll)) $pll = 'neutral';
+                                    ?>
+                                    <tr>
+                                        <td>
+                                            <a href="#" class="yadl-dashboard-edit-file" 
+                                               data-id="<?php echo $id; ?>" 
+                                               data-title="<?php echo esc_attr(get_the_title()); ?>"
+                                               data-url="<?php echo esc_url($url); ?>"
+                                               data-info="<?php echo esc_attr($info); ?>"
+                                               data-cat="<?php echo $cat_id; ?>"
+                                               data-pll="<?php echo esc_attr($pll); ?>">
+                                                <strong><?php the_title(); ?></strong>
+                                            </a>
+                                        </td>
+                                        <td style="text-align:right;"><span class="yadl-badge-gray"><?php echo $count; ?></span></td>
+                                    </tr>
+                                    <?php endwhile; wp_reset_postdata(); ?>
+                                </tbody>
+                            </table>
+                        <?php else : ?><p class="yadl-empty-text"><?php _e('No downloads yet.', 'yet-another-download-list'); ?></p><?php endif; ?>
+                    </div>
+                </div>
+
+                <div class="yadl-widget-card table-card">
+                    <div class="card-header"><h2><?php _e('Recently Added', 'yet-another-download-list'); ?></h2></div>
+                    <div class="card-body">
+                        <?php if ($recent_query->have_posts()) : ?>
+                            <table class="yadl-simple-table">
+                                <thead><tr><th><?php _e('File Name', 'yet-another-download-list'); ?></th><th style="text-align:right;"><?php _e('Date', 'yet-another-download-list'); ?></th></tr></thead>
+                                <tbody>
+                                    <?php while ($recent_query->have_posts()) : $recent_query->the_post(); 
+                                        $id = get_the_ID();
+                                        $url = get_post_meta($id, '_yadl_file_url', true);
+                                        $info = get_post_meta($id, '_yadl_file_info', true);
+                                        $terms = get_the_terms($id, 'yadl_category');
+                                        $cat_id = ($terms && !is_wp_error($terms) && !empty($terms)) ? $terms[0]->term_id : 0;
+                                        $pll = self::get_item_language($id, 'post');
+                                        if(empty($pll)) $pll = 'neutral';
+                                    ?>
+                                    <tr>
+                                        <td>
+                                            <a href="#" class="yadl-dashboard-edit-file" 
+                                               data-id="<?php echo $id; ?>" 
+                                               data-title="<?php echo esc_attr(get_the_title()); ?>"
+                                               data-url="<?php echo esc_url($url); ?>"
+                                               data-info="<?php echo esc_attr($info); ?>"
+                                               data-cat="<?php echo $cat_id; ?>"
+                                               data-pll="<?php echo esc_attr($pll); ?>">
+                                                <strong><?php the_title(); ?></strong>
+                                            </a>
+                                        </td>
+                                        <td style="text-align:right; color:#777;"><?php echo get_the_date('d M Y'); ?></td>
+                                    </tr>
+                                    <?php endwhile; wp_reset_postdata(); ?>
+                                </tbody>
+                            </table>
+                        <?php else : ?><p class="yadl-empty-text"><?php _e('No files found.', 'yet-another-download-list'); ?></p><?php endif; ?>
+                    </div>
+                </div>
+            </div>
+            
+            <div style="margin-top:20px; text-align:center; color:#999; font-size:12px;">
+                <p>Yet Another Download List v<?php echo YADL_VERSION; ?> &bull; <a href="https://github.com/fevka/yet-another-download-list" target="_blank">GitHub</a></p>
+            </div>
+
+            <div id="yadl-edit-modal" class="yadl-modal-overlay"><div class="yadl-modal"><div class="yadl-modal-header"><h3><?php _e('Quick Edit', 'yet-another-download-list'); ?></h3><span class="yadl-modal-close" data-target="yadl-edit-modal">&times;</span></div><div class="yadl-modal-body"><input type="hidden" id="qe_post_id">
+                <div class="yadl-form-group"><label><?php _e('Title', 'yet-another-download-list'); ?></label><input type="text" id="qe_title" class="yadl-input"></div>
+                <div class="yadl-form-row"><div class="yadl-form-group" style="width: 50%;"><label><?php _e('Info', 'yet-another-download-list'); ?></label><input type="text" id="qe_info" class="yadl-input"></div><div class="yadl-form-group" style="width: 50%;"><label><?php _e('Language', 'yet-another-download-list'); ?></label><?php echo self::get_language_dropdown('qe_polylang', 'editor'); ?></div></div>
+                <div class="yadl-form-row"><div class="yadl-form-group yadl-col-category"><label><?php _e('Category', 'yet-another-download-list'); ?></label><?php wp_dropdown_categories(array('taxonomy'=>'yadl_category','hide_empty'=>0,'hierarchical'=>true,'name'=>'qe_category','id'=>'qe_category','class'=>'yadl-input-select','value_field'=>'term_id','show_option_none'=>__('Select Category','yet-another-download-list'))); ?></div><div class="yadl-form-group yadl-col-url"><label><?php _e('File URL', 'yet-another-download-list'); ?></label><div class="yadl-upload-group"><input type="text" id="qe_url" class="yadl-input"><button type="button" class="button" id="yadl_upload_btn_edit"><span class="dashicons dashicons-cloud-upload"></span></button></div></div></div>
+            </div><div class="yadl-modal-footer"><button type="button" class="button" data-target="yadl-edit-modal"><?php _e('Cancel', 'yet-another-download-list'); ?></button><button type="button" class="button button-primary" id="yadl-save-edit"><?php _e('Save Changes', 'yet-another-download-list'); ?></button></div></div></div>
+        </div>
+        <?php
+    }
+
+    // --- AJAX HANDLERS ---
     public static function ajax_delete_files() {
         check_ajax_referer('yadl_manager_nonce', 'security');
         if (!current_user_can('edit_posts')) wp_send_json_error('Permission denied');
 
         $ids = isset($_POST['ids']) ? (array) $_POST['ids'] : array();
-        
-        if (empty($ids)) {
-            wp_send_json_error('No files selected');
-        }
+        if (empty($ids)) wp_send_json_error('No files selected');
 
         foreach ($ids as $id) {
             $id = intval($id);
-            // Sadece YADL dosyalarını silmek için kontrol
             if (get_post_type($id) === 'yadl_download') {
-                wp_delete_post($id, true); // true = Kalıcı sil (Çöp kutusuna atma)
+                wp_delete_post($id, true); 
             }
         }
-
         wp_send_json_success('Files deleted');
     }
 
@@ -295,7 +437,9 @@ class YADL_Admin {
                 $icon = (strpos($info['icon'], 'fa-') !== false) ? '<i class="'.$info['icon'].'"></i>' : '<span class="dashicons">&#x'.$info['icon'].';</span>';
                 
                 $pll_lang = self::get_item_language($id, 'post');
-                $flag_html = self::get_language_flag_html($pll_lang);
+                if (empty($pll_lang)) $pll_lang = 'neutral';
+                
+                $flag_html = self::get_language_flag_html($pll_lang === 'neutral' ? '' : $pll_lang);
                 
                 $html .= '<div class="yadl-item" data-id="'.$id.'" data-title="'.esc_attr(get_the_title()).'" data-url="'.esc_url($url).'" data-info="'.esc_attr($info_text).'" data-cat="'.$cat_id.'" data-pll="'.esc_attr($pll_lang).'">';
                 $html .= '<div class="yadl-select-indicator"><span class="dashicons dashicons-yes"></span></div>';
@@ -309,7 +453,21 @@ class YADL_Admin {
         wp_send_json_success(array('html'=>$html, 'max_pages'=>$query->max_num_pages, 'current_page'=>$args['paged']));
     }
 
-    public static function ajax_quick_save() { check_ajax_referer('yadl_manager_nonce', 'security'); $pid=intval($_POST['id']); wp_update_post(array('ID'=>$pid,'post_title'=>sanitize_text_field($_POST['title']))); $url = esc_url_raw($_POST['url']); update_post_meta($pid,'_yadl_file_url', $url); update_post_meta($pid,'_yadl_file_info',sanitize_text_field($_POST['info'])); $size = YADL_Helper::get_remote_file_size($url); update_post_meta($pid, '_yadl_file_size', $size); $cat_id = intval($_POST['cat']); if ($cat_id > 0) { wp_set_post_terms($pid, array($cat_id), 'yadl_category'); } else { wp_set_object_terms($pid, array(), 'yadl_category'); } if (isset($_POST['polylang'])) self::set_item_language($pid, sanitize_text_field($_POST['polylang']), 'post'); wp_send_json_success(); }
+    public static function ajax_quick_save() { 
+        check_ajax_referer('yadl_manager_nonce', 'security'); 
+        $pid=intval($_POST['id']); 
+        wp_update_post(array('ID'=>$pid,'post_title'=>sanitize_text_field($_POST['title']))); 
+        $url = esc_url_raw($_POST['url']); 
+        update_post_meta($pid,'_yadl_file_url', $url); 
+        update_post_meta($pid,'_yadl_file_info',sanitize_text_field($_POST['info'])); 
+        $size = YADL_Helper::get_remote_file_size($url); 
+        update_post_meta($pid, '_yadl_file_size', $size); 
+        $cat_id = intval($_POST['cat']); 
+        if ($cat_id > 0) { wp_set_post_terms($pid, array($cat_id), 'yadl_category'); } else { wp_set_object_terms($pid, array(), 'yadl_category'); } 
+        if (isset($_POST['polylang'])) self::set_item_language($pid, sanitize_text_field($_POST['polylang']), 'post'); 
+        wp_send_json_success(); 
+    }
+    
     public static function ajax_duplicate_file() { check_ajax_referer('yadl_manager_nonce', 'security'); if (!current_user_can('edit_posts')) wp_send_json_error('Permission denied'); $id = intval($_POST['id']); $lang = sanitize_text_field($_POST['lang']); if($id > 0 && !empty($lang)) { $result = self::duplicate_post_to_language($id, $lang); if(is_wp_error($result)) { wp_send_json_error($result->get_error_message()); } else { wp_send_json_success($result); } } wp_send_json_error('Invalid request'); }
     public static function ajax_duplicate_category() { check_ajax_referer('yadl_manager_nonce', 'security'); if (!current_user_can('manage_categories')) wp_send_json_error('Permission denied'); $id = intval($_POST['id']); $lang = sanitize_text_field($_POST['lang']); if ($id > 0 && !empty($lang)) { $new_term = self::duplicate_term_to_language($id, $lang); if ($new_term) { wp_send_json_success(array('message' => __('Category duplicated!', 'yet-another-download-list'))); } else { wp_send_json_error('Error duplicating category.'); } } wp_send_json_error('Invalid request'); }
     public static function ajax_get_subcats() { check_ajax_referer('yadl_manager_nonce', 'security'); $terms = get_terms(array('taxonomy'=>'yadl_category','parent'=>intval($_POST['parent_id']),'hide_empty'=>false)); $html = '<option value="0">'.__('All Subcategories','yet-another-download-list').'</option>'; foreach($terms as $t) $html.='<option value="'.$t->term_id.'">'.esc_html($t->name).'</option>'; wp_send_json_success(array('html'=>$html,'has_terms'=>!empty($terms))); }
@@ -391,7 +549,8 @@ class YADL_Admin {
     private static function build_category_item_html($term, $level, $is_nested = false, $children_html = '') { 
         $shortcode = '[yadl_list category="' . $term->slug . '"]'; 
         $pll_lang = self::get_item_language($term->term_id, 'term'); 
-        $flag_html = self::get_language_flag_html($pll_lang); 
+        if (empty($pll_lang)) $pll_lang = 'neutral';
+        $flag_html = self::get_language_flag_html($pll_lang === 'neutral' ? '' : $pll_lang); 
         
         $wrapper_tag = $is_nested ? 'li' : 'div';
         $item_class = 'yadl-dd-item';
@@ -427,7 +586,21 @@ class YADL_Admin {
             wp_send_json_success(); 
         } 
     }
-    public static function ajax_update_category() { check_ajax_referer('yadl_manager_nonce', 'security'); if(!current_user_can('manage_categories')) wp_send_json_error(); $id=intval($_POST['id']); $name=sanitize_text_field($_POST['name']); $parent=intval($_POST['parent']); $slug = sanitize_title($name); if($parent > 0) { $p = get_term($parent, 'yadl_category'); if($p) $slug = $p->slug . '-' . $slug; } $res = wp_update_term($id, 'yadl_category', array('name'=>$name,'description'=>sanitize_text_field($_POST['desc']),'parent'=>$parent, 'slug'=>$slug)); if(is_wp_error($res)) { wp_send_json_error($res->get_error_message()); } else { if (isset($_POST['polylang'])) self::set_item_language($id, sanitize_text_field($_POST['polylang']), 'term'); wp_send_json_success(); } }
+    public static function ajax_update_category() { 
+        check_ajax_referer('yadl_manager_nonce', 'security'); 
+        if(!current_user_can('manage_categories')) wp_send_json_error(); 
+        $id=intval($_POST['id']); 
+        $name=sanitize_text_field($_POST['name']); 
+        $parent=intval($_POST['parent']); 
+        $slug = sanitize_title($name); 
+        if($parent > 0) { $p = get_term($parent, 'yadl_category'); if($p) $slug = $p->slug . '-' . $slug; } 
+        $res = wp_update_term($id, 'yadl_category', array('name'=>$name,'description'=>sanitize_text_field($_POST['desc']),'parent'=>$parent, 'slug'=>$slug)); 
+        if(is_wp_error($res)) { wp_send_json_error($res->get_error_message()); } 
+        else { 
+            if (isset($_POST['polylang'])) self::set_item_language($id, sanitize_text_field($_POST['polylang']), 'term'); 
+            wp_send_json_success(); 
+        } 
+    }
     public static function ajax_delete_category() { check_ajax_referer('yadl_manager_nonce', 'security'); $res = wp_delete_term(intval($_POST['id']), 'yadl_category'); if(is_wp_error($res)) wp_send_json_error(); wp_send_json_success(); }
     public static function ajax_reload_cat_dropdowns() { check_ajax_referer('yadl_manager_nonce', 'security'); $args = array('taxonomy'=>'yadl_category','hide_empty'=>false,'hierarchical'=>true,'show_option_none'=>__('None','yet-another-download-list'),'echo'=>0,'value_field'=>'term_id','name'=>'dummy'); $html = wp_dropdown_categories($args); preg_match_all('/<option.*?<\/option>/s', $html, $matches); wp_send_json_success(array('html'=>implode('', $matches[0]))); }
 
@@ -440,7 +613,7 @@ class YADL_Admin {
                     <div class="yadl-view-switcher"><button type="button" class="yadl-view-btn active" data-view="grid"><span class="dashicons dashicons-grid-view"></span></button><button type="button" class="yadl-view-btn" data-view="list"><span class="dashicons dashicons-list-view"></span></button></div>
                     <button type="button" class="button yadl-icon-btn" id="yadl-toggle-sort" title="<?php esc_attr_e('Reorder Files', 'yet-another-download-list'); ?>"><i class="fa-solid fa-sort"></i></button>
                     <div class="yadl-filter-wrap" style="display:flex; gap:10px;">
-                        <?php echo self::get_language_dropdown('yadl-filter-lang'); ?>
+                        <?php echo self::get_language_dropdown('yadl-filter-lang', 'filter'); ?>
                         <?php wp_dropdown_categories(array('taxonomy'=>'yadl_category','name'=>'yadl-filter-parent','id'=>'yadl-filter-parent','show_option_all'=>__('All Main Categories','yet-another-download-list'),'parent'=>0,'hide_empty'=>false,'class'=>'yadl-input-select','value_field'=>'term_id')); ?>
                         <select id="yadl-filter-sub" class="yadl-input-select" style="display:none; width: auto; min-width:150px;"><option value="0"><?php _e('All Subcategories', 'yet-another-download-list'); ?></option></select>
                         <select id="yadl-per-page" class="yadl-input-select" style="width: auto; min-width: 60px;">
@@ -455,12 +628,12 @@ class YADL_Admin {
             <div id="yadl-pagination" class="yadl-pagination"></div>
             <div id="yadl-add-modal" class="yadl-modal-overlay"><div class="yadl-modal"><div class="yadl-modal-header"><h3><?php _e('Add New File', 'yet-another-download-list'); ?></h3><span class="yadl-modal-close" data-target="yadl-add-modal">&times;</span></div><div class="yadl-modal-body"><form id="yadl-add-form">
                 <div class="yadl-form-group"><label><?php _e('Title', 'yet-another-download-list'); ?></label><input type="text" id="new_file_title" class="yadl-input" required></div>
-                <div class="yadl-form-row"><div class="yadl-form-group" style="width: 50%;"><label><?php _e('Info', 'yet-another-download-list'); ?></label><input type="text" id="new_file_info" class="yadl-input"></div><div class="yadl-form-group" style="width: 50%;"><label><?php _e('Language', 'yet-another-download-list'); ?></label><?php echo self::get_language_dropdown('new_file_polylang'); ?></div></div>
+                <div class="yadl-form-row"><div class="yadl-form-group" style="width: 50%;"><label><?php _e('Info', 'yet-another-download-list'); ?></label><input type="text" id="new_file_info" class="yadl-input"></div><div class="yadl-form-group" style="width: 50%;"><label><?php _e('Language', 'yet-another-download-list'); ?></label><?php echo self::get_language_dropdown('new_file_polylang', 'editor'); ?></div></div>
                 <div class="yadl-form-row"><div class="yadl-form-group yadl-col-category"><label><?php _e('Category', 'yet-another-download-list'); ?></label><?php wp_dropdown_categories(array('taxonomy'=>'yadl_category','hide_empty'=>0,'hierarchical'=>true,'name'=>'new_file_cat','id'=>'new_file_cat','class'=>'yadl-input-select','value_field'=>'term_id','show_option_none'=>__('Select Category','yet-another-download-list'))); ?></div><div class="yadl-form-group yadl-col-url"><label><?php _e('File URL', 'yet-another-download-list'); ?></label><div class="yadl-upload-group"><input type="text" id="new_file_url" class="yadl-input"><button type="button" class="button" id="yadl_upload_btn_new"><span class="dashicons dashicons-cloud-upload"></span></button></div></div></div>
             </form></div><div class="yadl-modal-footer"><button type="button" class="button" data-target="yadl-add-modal"><?php _e('Cancel', 'yet-another-download-list'); ?></button><button type="button" class="button button-primary" id="yadl-save-new"><?php _e('Publish File', 'yet-another-download-list'); ?></button></div></div></div>
             <div id="yadl-edit-modal" class="yadl-modal-overlay"><div class="yadl-modal"><div class="yadl-modal-header"><h3><?php _e('Quick Edit', 'yet-another-download-list'); ?></h3><span class="yadl-modal-close" data-target="yadl-edit-modal">&times;</span></div><div class="yadl-modal-body"><input type="hidden" id="qe_post_id">
                 <div class="yadl-form-group"><label><?php _e('Title', 'yet-another-download-list'); ?></label><input type="text" id="qe_title" class="yadl-input"></div>
-                <div class="yadl-form-row"><div class="yadl-form-group" style="width: 50%;"><label><?php _e('Info', 'yet-another-download-list'); ?></label><input type="text" id="qe_info" class="yadl-input"></div><div class="yadl-form-group" style="width: 50%;"><label><?php _e('Language', 'yet-another-download-list'); ?></label><?php echo self::get_language_dropdown('qe_polylang'); ?></div></div>
+                <div class="yadl-form-row"><div class="yadl-form-group" style="width: 50%;"><label><?php _e('Info', 'yet-another-download-list'); ?></label><input type="text" id="qe_info" class="yadl-input"></div><div class="yadl-form-group" style="width: 50%;"><label><?php _e('Language', 'yet-another-download-list'); ?></label><?php echo self::get_language_dropdown('qe_polylang', 'editor'); ?></div></div>
                 <div class="yadl-form-row"><div class="yadl-form-group yadl-col-category"><label><?php _e('Category', 'yet-another-download-list'); ?></label><?php wp_dropdown_categories(array('taxonomy'=>'yadl_category','hide_empty'=>0,'hierarchical'=>true,'name'=>'qe_category','id'=>'qe_category','class'=>'yadl-input-select','value_field'=>'term_id','show_option_none'=>__('Select Category','yet-another-download-list'))); ?></div><div class="yadl-form-group yadl-col-url"><label><?php _e('File URL', 'yet-another-download-list'); ?></label><div class="yadl-upload-group"><input type="text" id="qe_url" class="yadl-input"><button type="button" class="button" id="yadl_upload_btn_edit"><span class="dashicons dashicons-cloud-upload"></span></button></div></div></div>
             </div><div class="yadl-modal-footer"><button type="button" class="button" data-target="yadl-edit-modal"><?php _e('Cancel', 'yet-another-download-list'); ?></button><button type="button" class="button button-primary" id="yadl-save-edit"><?php _e('Save Changes', 'yet-another-download-list'); ?></button></div></div></div>
             <?php self::render_duplicate_modal(); ?>
@@ -476,7 +649,7 @@ class YADL_Admin {
                 <div class="yadl-toolbar-left">
                     <button type="button" class="button yadl-icon-btn" id="yadl-toggle-cat-sort" title="<?php esc_attr_e('Reorder Categories', 'yet-another-download-list'); ?>"><i class="fa-solid fa-sort"></i></button>
                     <div class="yadl-filter-wrap" style="display:flex; gap:10px;">
-                        <?php echo self::get_language_dropdown('yadl-filter-cat-lang'); ?>
+                        <?php echo self::get_language_dropdown('yadl-filter-cat-lang', 'filter'); ?>
                         <?php wp_dropdown_categories(array('taxonomy'=>'yadl_category','name'=>'yadl-filter-cat-parent','id'=>'yadl-filter-cat-parent','show_option_all'=>__('All Main Categories','yet-another-download-list'),'parent'=>0,'hide_empty'=>false,'class'=>'yadl-input-select','value_field'=>'term_id')); ?>
                         <select id="yadl-filter-cat-sub" class="yadl-input-select" style="display:none; width: auto; min-width:150px;"><option value="0"><?php _e('All Subcategories', 'yet-another-download-list'); ?></option></select>
                     </div>
@@ -488,8 +661,8 @@ class YADL_Admin {
                 <div class="yadl-loading"><span class="spinner is-active"></span> <?php _e('Loading categories...', 'yet-another-download-list'); ?></div>
             </div>
             
-            <div id="yadl-add-cat-modal" class="yadl-modal-overlay"><div class="yadl-modal"><div class="yadl-modal-header"><h3><?php _e('Add New Category', 'yet-another-download-list'); ?></h3><span class="yadl-modal-close" data-target="yadl-add-cat-modal">&times;</span></div><div class="yadl-modal-body"><form id="yadl-add-cat-form"><div class="yadl-form-group"><label><?php _e('Name', 'yet-another-download-list'); ?></label><input type="text" id="new_cat_name" class="yadl-input" required></div><div class="yadl-form-group"><label><?php _e('Description', 'yet-another-download-list'); ?></label><textarea id="new_cat_desc" class="yadl-input" style="height:80px;"></textarea></div><div class="yadl-form-row"><div class="yadl-form-group" style="width: 50%;"><label><?php _e('Parent Category', 'yet-another-download-list'); ?></label><?php wp_dropdown_categories(array('taxonomy'=>'yadl_category','hide_empty'=>0,'hierarchical'=>true,'name'=>'new_cat_parent','id'=>'new_cat_parent','class'=>'yadl-input-select','show_option_none'=>__('None','yet-another-download-list'))); ?></div><div class="yadl-form-group" style="width: 50%;"><label><?php _e('Language', 'yet-another-download-list'); ?></label><?php echo self::get_language_dropdown('new_cat_polylang'); ?></div></div></form></div><div class="yadl-modal-footer"><button type="button" class="button" data-target="yadl-add-cat-modal"><?php _e('Cancel', 'yet-another-download-list'); ?></button><button type="button" class="button button-primary" id="yadl-save-new-cat"><?php _e('Add Category', 'yet-another-download-list'); ?></button></div></div></div>
-            <div id="yadl-edit-cat-modal" class="yadl-modal-overlay"><div class="yadl-modal"><div class="yadl-modal-header"><h3><?php _e('Edit Category', 'yet-another-download-list'); ?></h3><span class="yadl-modal-close" data-target="yadl-edit-cat-modal">&times;</span></div><div class="yadl-modal-body"><input type="hidden" id="edit_cat_id"><div class="yadl-form-group"><label><?php _e('Name', 'yet-another-download-list'); ?></label><input type="text" id="edit_cat_name" class="yadl-input" required></div><div class="yadl-form-group"><label><?php _e('Description', 'yet-another-download-list'); ?></label><textarea id="edit_cat_desc" class="yadl-input" style="height:80px;"></textarea></div><div class="yadl-form-row"><div class="yadl-form-group" style="width: 50%;"><label><?php _e('Parent Category', 'yet-another-download-list'); ?></label><?php wp_dropdown_categories(array('taxonomy'=>'yadl_category','hide_empty'=>0,'hierarchical'=>true,'name'=>'edit_cat_parent','id'=>'edit_cat_parent','class'=>'yadl-input-select','show_option_none'=>__('None','yet-another-download-list'))); ?></div><div class="yadl-form-group" style="width: 50%;"><label><?php _e('Language', 'yet-another-download-list'); ?></label><?php echo self::get_language_dropdown('edit_cat_polylang'); ?></div></div></div><div class="yadl-modal-footer"><button type="button" class="button" data-target="yadl-edit-cat-modal"><?php _e('Cancel', 'yet-another-download-list'); ?></button><button type="button" class="button button-primary" id="yadl-save-edit-cat"><?php _e('Update Category', 'yet-another-download-list'); ?></button></div></div></div>
+            <div id="yadl-add-cat-modal" class="yadl-modal-overlay"><div class="yadl-modal"><div class="yadl-modal-header"><h3><?php _e('Add New Category', 'yet-another-download-list'); ?></h3><span class="yadl-modal-close" data-target="yadl-add-cat-modal">&times;</span></div><div class="yadl-modal-body"><form id="yadl-add-cat-form"><div class="yadl-form-group"><label><?php _e('Name', 'yet-another-download-list'); ?></label><input type="text" id="new_cat_name" class="yadl-input" required></div><div class="yadl-form-group"><label><?php _e('Description', 'yet-another-download-list'); ?></label><textarea id="new_cat_desc" class="yadl-input" style="height:80px;"></textarea></div><div class="yadl-form-row"><div class="yadl-form-group" style="width: 50%;"><label><?php _e('Parent Category', 'yet-another-download-list'); ?></label><?php wp_dropdown_categories(array('taxonomy'=>'yadl_category','hide_empty'=>0,'hierarchical'=>true,'name'=>'new_cat_parent','id'=>'new_cat_parent','class'=>'yadl-input-select','show_option_none'=>__('None','yet-another-download-list'))); ?></div><div class="yadl-form-group" style="width: 50%;"><label><?php _e('Language', 'yet-another-download-list'); ?></label><?php echo self::get_language_dropdown('new_cat_polylang', 'editor'); ?></div></div></form></div><div class="yadl-modal-footer"><button type="button" class="button" data-target="yadl-add-cat-modal"><?php _e('Cancel', 'yet-another-download-list'); ?></button><button type="button" class="button button-primary" id="yadl-save-new-cat"><?php _e('Add Category', 'yet-another-download-list'); ?></button></div></div></div>
+            <div id="yadl-edit-cat-modal" class="yadl-modal-overlay"><div class="yadl-modal"><div class="yadl-modal-header"><h3><?php _e('Edit Category', 'yet-another-download-list'); ?></h3><span class="yadl-modal-close" data-target="yadl-edit-cat-modal">&times;</span></div><div class="yadl-modal-body"><input type="hidden" id="edit_cat_id"><div class="yadl-form-group"><label><?php _e('Name', 'yet-another-download-list'); ?></label><input type="text" id="edit_cat_name" class="yadl-input" required></div><div class="yadl-form-group"><label><?php _e('Description', 'yet-another-download-list'); ?></label><textarea id="edit_cat_desc" class="yadl-input" style="height:80px;"></textarea></div><div class="yadl-form-row"><div class="yadl-form-group" style="width: 50%;"><label><?php _e('Parent Category', 'yet-another-download-list'); ?></label><?php wp_dropdown_categories(array('taxonomy'=>'yadl_category','hide_empty'=>0,'hierarchical'=>true,'name'=>'edit_cat_parent','id'=>'edit_cat_parent','class'=>'yadl-input-select','show_option_none'=>__('None','yet-another-download-list'))); ?></div><div class="yadl-form-group" style="width: 50%;"><label><?php _e('Language', 'yet-another-download-list'); ?></label><?php echo self::get_language_dropdown('edit_cat_polylang', 'editor'); ?></div></div></div><div class="yadl-modal-footer"><button type="button" class="button" data-target="yadl-edit-cat-modal"><?php _e('Cancel', 'yet-another-download-list'); ?></button><button type="button" class="button button-primary" id="yadl-save-edit-cat"><?php _e('Update Category', 'yet-another-download-list'); ?></button></div></div></div>
             <?php self::render_duplicate_modal(); ?>
         </div>
         <?php
