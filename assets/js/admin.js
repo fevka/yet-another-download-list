@@ -1,4 +1,51 @@
 jQuery(document).ready(function($){
+
+    // --- 1. MINIMALIST STİL (Çizgiler Yok, Sadece Temiz Girinti) ---
+    var cleanStyles = `
+    <style>
+        /* Placeholder: Sadece gri, sade bir kutu */
+        .yadl-simple-placeholder {
+            background: #f0f0f1;
+            border: 1px dashed #ccc;
+            height: 40px;
+            margin: 5px 0;
+            box-sizing: border-box;
+            visibility: visible !important;
+            border-radius: 4px;
+        }
+
+        /* Sürüklenen Öğe (Helper) */
+        .ui-sortable-helper {
+            background: #fff;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            opacity: 0.95;
+            border: 1px solid #ddd;
+        }
+
+        /* Liste Temizliği */
+        .yadl-dd-list, .yadl-dd-list .children {
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        /* Alt Kategoriler: Sadece girinti, ÇİZGİ YOK */
+        .yadl-dd-list .children {
+            margin-left: 30px; /* Hiyerarşi için girinti */
+            padding-top: 5px;  /* Hafif boşluk */
+            min-height: 10px;  /* Boş olsa bile içine bırakılabilsin */
+        }
+
+        /* Öğeler Arası Boşluk */
+        .yadl-dd-item {
+            margin-bottom: 5px;
+        }
+    </style>
+    `;
+    $('head').append(cleanStyles);
+
+
+    // --- 2. DEĞİŞKENLER VE BAŞLANGIÇ ---
     var savedView = localStorage.getItem('yadl_view_pref') || 'grid';
     var currentPage = 1; var currentCat = 0; 
     
@@ -6,7 +53,6 @@ jQuery(document).ready(function($){
     var savedPerPage = localStorage.getItem('yadl_per_page');
     if(savedPerPage) { $('#yadl-per-page').val(savedPerPage); }
 
-    // Initial Fetch
     if($('#yadl-file-container').length > 0) { fetchFiles(); }
     if($('#yadl-category-container').length > 0) { fetchCategories(); }
 
@@ -29,10 +75,8 @@ jQuery(document).ready(function($){
         $('#yadl-file-container, #yadl-category-container').removeClass('yadl-view-grid yadl-view-list').addClass('yadl-view-' + viewType);
     }
 
-    // --- SORTING NOTICE HELPER (GÜNCELLENDİ) ---
     function showSortNotice(msg) {
         var $notice = $('#yadl-sort-notice');
-        // Eğer uyarı kutusu HTML'de yoksa oluştur
         if($notice.length === 0) {
             $('body').append('<div id="yadl-sort-notice" class="yadl-sort-notice"></div>');
             $notice = $('#yadl-sort-notice');
@@ -44,7 +88,7 @@ jQuery(document).ready(function($){
         $('#yadl-sort-notice').fadeOut();
     }
 
-    // --- SORTABLE LOGIC: FILES (FLAT LIST) ---
+    // --- 3. DOSYA SIRALAMA (FLAT) ---
     var isFileSortMode = false;
     $('#yadl-toggle-sort').click(function(){
         isFileSortMode = !isFileSortMode;
@@ -61,8 +105,10 @@ jQuery(document).ready(function($){
                 $container.sortable({
                     items: '.yadl-item',
                     cursor: 'move',
-                    opacity: 0.7,
-                    placeholder: 'yadl-sortable-placeholder',
+                    opacity: 0.8,
+                    tolerance: 'pointer',
+                    placeholder: 'yadl-simple-placeholder',
+                    forcePlaceholderSize: true,
                     update: function(event, ui) {
                         var order = [];
                         $container.find('.yadl-item').each(function(index){ order.push($(this).data('id')); });
@@ -79,7 +125,7 @@ jQuery(document).ready(function($){
         }
     });
 
-    // --- SORTABLE LOGIC: CATEGORIES (NESTED & OPTIMIZED) ---
+    // --- 4. KATEGORİ SIRALAMA (SADELEŞTİRİLMİŞ MANTIK) ---
     var isCatSortMode = false;
     $('#yadl-toggle-cat-sort').click(function(){
         isCatSortMode = !isCatSortMode;
@@ -91,28 +137,47 @@ jQuery(document).ready(function($){
             $mainContainer.addClass('sorting-active');
             showSortNotice(yadl_vars.reorder_cats_on);
             
-            // Tüm listeleri (ana ve çocuk) sortable yap
+            // 1. Hazırlık: Her öğeye boş bir alt liste (children) ekle.
+            // Bu, "altına sürükleme" işleminin her zaman çalışmasını sağlar.
+            $mainContainer.find('.yadl-dd-item').each(function(){
+                if($(this).children('.children').length === 0) {
+                    $(this).append('<ul class="children"></ul>');
+                }
+            });
+
+            // Listeleri seç
             var $lists = $mainContainer.find('.yadl-dd-list, .children');
-            
+
             $lists.sortable({
                 items: '> li.yadl-dd-item', 
                 handle: '.yadl-dd-handle',  
-                placeholder: 'yadl-sortable-placeholder',
-                connectWith: '#yadl-category-container .children, #yadl-category-container .yadl-dd-list', // Geçiş izni
+                
+                // Sade Placeholder
+                placeholder: 'yadl-simple-placeholder',
+                connectWith: '#yadl-category-container .children, #yadl-category-container .yadl-dd-list',
+                
                 cursor: 'move',
-                opacity: 0.9, // GÜNCELLENDİ: Daha az şeffaf (neredeyse opak)
-                tolerance: 'pointer', // Mouse ucuyla hedefleme
+                cursorAt: { left: 20, top: 20 }, // Mouse imleci, öğenin sol üstüne yakın
+                
+                opacity: 0.8,
+                tolerance: 'pointer', // EN ÖNEMLİ AYAR: Mouse ucu nereye değerse oraya bırakır.
+                
+                forcePlaceholderSize: true, 
+                helper: 'clone',      
+                appendTo: 'body',     
+                zIndex: 999999,
+                
                 start: function(e, ui){
-                    // Placeholder yüksekliğini ayarla
+                    // Placeholder boyutu
                     ui.placeholder.height(ui.item.children('.yadl-dd-handle').outerHeight());
+                    ui.item.hide();
                     
-                    // Görsel ipuçlarını aktif et (Gri alanları aç)
-                    $('.yadl-dd-list .children').addClass('yadl-drop-active');
-                    $lists.sortable('refreshPositions'); 
+                    // Titremeyi önlemek için
+                    $('.children').css('min-height', '20px'); 
                 },
                 stop: function(e, ui) {
-                    // Sürükleme bitince görsel ipuçlarını kapat
-                    $('.yadl-dd-list .children').removeClass('yadl-drop-active');
+                    ui.item.show();
+                    // Boş kalan children listelerini temizlemiyoruz, min-height koruyoruz ki tekrar sürükleme yapılabilsin.
                     
                     // Veriyi kaydet
                     var serializedData = serializeCategoryOrder();
@@ -138,7 +203,7 @@ jQuery(document).ready(function($){
             
             // Sortable'ı temizle
             $mainContainer.find('.yadl-dd-list, .children').sortable('destroy');
-            fetchCategories(); // Listeyi yenile
+            fetchCategories(); 
         }
     });
 
@@ -165,7 +230,7 @@ jQuery(document).ready(function($){
         return data;
     }
 
-    // --- SCAN TOOLS ---
+    // --- DİĞER FONKSİYONLAR ---
     $('#yadl-start-scan').click(function(){
         var $btn = $(this); var $ui = $('#yadl-scan-progress'); var $bar = $ui.find('.yadl-progress-fill'); var $status = $('#yadl-scan-status'); var $percent = $('#yadl-scan-percent');
         $btn.prop('disabled', true); $ui.show(); $bar.css('width', '0%'); $percent.text('0%'); $status.html('<span class="dashicons dashicons-update fa-spin"></span> Scanning files...');
@@ -182,7 +247,6 @@ jQuery(document).ready(function($){
         processBatch(1);
     });
 
-    // --- STANDARD FUNCTIONS ---
     function updateCategoryFilterByLang(lang, targetSelector, subTargetSelector) { $.post(ajaxurl, { action: 'yadl_get_cats_by_lang', security: yadl_vars.nonce, lang: lang }, function(res) { if(res.success) { $(targetSelector).html(res.data.html); $(subTargetSelector).hide().val(0); } }); }
     $('#yadl-per-page').on('change', function() { var perPage = $(this).val(); localStorage.setItem('yadl_per_page', perPage); currentPage = 1; fetchFiles(); });
     $('#yadl-filter-lang').on('change', function() { var lang = $(this).val(); currentPage = 1; fetchFiles(); updateCategoryFilterByLang(lang, '#yadl-filter-parent', '#yadl-filter-sub'); });
@@ -197,7 +261,7 @@ jQuery(document).ready(function($){
     
     $(document).on('click', '.yadl-item', function(e) { 
         if(isFileSortMode) return; 
-        if($(this).hasClass('yadl-dd-handle')) return; // Kategori sürükleme tutamacına tıklayınca seçme
+        if($(this).hasClass('yadl-dd-handle')) return; 
         if($(e.target).closest('button').length === 0) { $(this).toggleClass('selected'); updateBulkUI(); } 
     });
     
@@ -207,7 +271,6 @@ jQuery(document).ready(function($){
     $(document).on('click', '[data-target]', function() { var target = $(this).data('target'); if($(this).hasClass('yadl-modal-close') || $(this).text() === 'Cancel') { $('#' + target).hide(); } });
     $('#yadl-open-add-modal').click(function(){ $('#yadl-add-form')[0].reset(); $('#yadl-add-modal').css('display', 'flex'); });
     
-    // YENİ DOSYA EKLEME BUTONU
     $('#yadl-save-new').click(function() { 
         var btn = $(this); 
         var originalText = btn.text(); 
@@ -234,8 +297,6 @@ jQuery(document).ready(function($){
     });
 
     $(document).on('click', '.edit-file', function(e) { e.stopPropagation(); var item = $(this).closest('.yadl-item'); $('#qe_post_id').val(item.data('id')); $('#qe_title').val(item.data('title')); $('#qe_url').val(item.data('url')); $('#qe_info').val(item.data('info')); $('#qe_category').val(item.data('cat')); $('#qe_polylang').val(item.data('pll')); $('#yadl-edit-modal').css('display', 'flex'); });
-    
-    // --- YENİ EKLENEN: DASHBOARD İÇİN EDİT CLICK HANDLER ---
     $(document).on('click', '.yadl-dashboard-edit-file', function(e) {
         e.preventDefault();
         $('#qe_post_id').val($(this).data('id'));
@@ -247,7 +308,6 @@ jQuery(document).ready(function($){
         $('#yadl-edit-modal').css('display', 'flex');
     });
 
-    // HIZLI KAYDETME (Dashboard'da sayfa yenileme eklendi)
     $('#yadl-save-edit').click(function() { 
         var btn = $(this); 
         btn.text(yadl_vars.saving).prop('disabled', true); 
@@ -264,12 +324,7 @@ jQuery(document).ready(function($){
             btn.text(yadl_vars.save_btn).prop('disabled', false); 
             if(res.success) { 
                 $('#yadl-edit-modal').hide(); 
-                // Eğer Dashboard sayfasındaysak (List Container yoksa), sayfayı yenile
-                if($('#yadl-file-container').length === 0) {
-                    location.reload(); 
-                } else {
-                    fetchFiles(); 
-                }
+                if($('#yadl-file-container').length === 0) { location.reload(); } else { fetchFiles(); }
             } 
         }); 
     });
@@ -280,7 +335,7 @@ jQuery(document).ready(function($){
     function reloadCategoryDropdowns() { $.post(ajaxurl, { action: 'yadl_reload_cat_dropdowns', security: yadl_vars.nonce }, function(res) { if(res.success) { $('#new_cat_parent, #edit_cat_parent').html(res.data.html); } }); }
     $('#yadl-filter-cat-parent').on('change', function() { var parentId = $(this).val(); fetchCategories(); if(parentId > 0) { $.post(ajaxurl, { action: 'yadl_get_subcats', security: yadl_vars.nonce, parent_id: parentId }, function(response) { if(response.success && response.data.has_terms) { $('#yadl-filter-cat-sub').html(response.data.html).show().css('display', 'inline-block'); } else { $('#yadl-filter-cat-sub').hide().val(0); } }); } else { $('#yadl-filter-cat-sub').hide().val(0); } });
     $('#yadl-filter-cat-sub').on('change', function() { fetchCategories(); });
-    var catSearchTimer; $('#yadl-cat-search').on('keyup', function() { clearTimeout(catSearchTimer); catSearchTimer = setTimeout(function(){ fetchCategories(); }, 500); });
+    var catSearchTimer; $('#yadl-cat-search').on('keyup', function() { clearTimeout(searchTimer); catSearchTimer = setTimeout(function(){ fetchCategories(); }, 500); });
     function fetchCategories() { var search = $('#yadl-cat-search').val(); var parentVal = $('#yadl-filter-cat-parent').val() || 0; var subVal = $('#yadl-filter-cat-sub').val() || 0; var filterId = (subVal > 0) ? subVal : parentVal; var lang = $('#yadl-filter-cat-lang').val(); $('#yadl-category-container').html('<div class="yadl-loading"><span class="spinner is-active"></span> ' + (yadl_vars.loading || 'Loading...') + '</div>'); $.post(ajaxurl, { action: 'yadl_fetch_categories', security: yadl_vars.nonce, search: search, filter_id: filterId, lang: lang }, function(response) { if(response.success) { $('#yadl-category-container').html(response.data.html); } else { $('#yadl-category-container').html('<div class="yadl-no-results">Error.</div>'); } }); }
     $('#yadl-open-add-cat-modal').click(function(){ $('#yadl-add-cat-form')[0].reset(); $('#yadl-add-cat-modal').css('display', 'flex'); });
     $('#yadl-save-new-cat').click(function() { var btn = $(this); btn.text(yadl_vars.saving).prop('disabled', true); $.post(ajaxurl, { action: 'yadl_add_category', security: yadl_vars.nonce, name: $('#new_cat_name').val(), desc: $('#new_cat_desc').val(), parent: $('#new_cat_parent').val(), polylang: $('#new_cat_polylang').val() }, function(res) { btn.text('Add New').prop('disabled', false); if(res.success) { $('#yadl-add-cat-modal').hide(); fetchCategories(); reloadCategoryDropdowns(); } else { alert(res.data); } }); });
