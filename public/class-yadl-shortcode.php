@@ -117,6 +117,7 @@ class YADL_Shortcode {
     }
 
     public static function ajax_frontend_fetch() {
+        check_ajax_referer('yadl_frontend_nonce', 'nonce');
         $search = isset($_POST['search']) ? sanitize_text_field($_POST['search']) : '';
         $cat_slug = isset($_POST['category']) ? sanitize_text_field($_POST['category']) : 'all';
         $paged = isset($_POST['paged']) ? intval($_POST['paged']) : 1;
@@ -336,6 +337,7 @@ class YADL_Shortcode {
                 var \$wrapper = $(wrapperId);
                 var hierarchy = " . json_encode($cat_map) . ";
                 var ajaxUrl = '$ajax_url';
+                var nonce = '" . wp_create_nonce('yadl_frontend_nonce') . "';
                 var limit = $limit;
                 var currentCat = '$target_cat_slug';
                 var searchTimer;
@@ -422,6 +424,7 @@ class YADL_Shortcode {
 
                     $.post(ajaxUrl, {
                         action: 'yadl_frontend_fetch',
+                        nonce: nonce,
                         search: search,
                         category: currentCat,
                         paged: page,
