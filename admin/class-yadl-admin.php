@@ -200,6 +200,82 @@ class YADL_Admin
         return '';
     }
 
+    private static function duplicate_post_to_language($post_id, $lang)
+    {
+        $post = get_post($post_id);
+        if (!$post)
+            return new WP_Error('invalid_post', 'Post not found');
+
+        $new_post_args = array(
+            'post_title' => $post->post_title . ($lang ? ' (' . strtoupper($lang) . ')' : ' (Copy)'),
+            'post_content' => $post->post_content,
+            'post_status' => $post->post_status,
+            'post_type' => $post->post_type,
+            'post_author' => get_current_user_id(),
+            'menu_order' => $post->menu_order
+        );
+
+        $new_post_id = wp_insert_post($new_post_args);
+        if (is_wp_error($new_post_id))
+            return $new_post_id;
+
+        // Copy Meta
+        $meta_keys = get_post_custom_keys($post_id);
+        if ($meta_keys) {
+            foreach ($meta_keys as $key) {
+                if ($key === 'yadl_lang')
+                    continue;
+                $meta_values = get_post_custom_values($key, $post_id);
+                foreach ($meta_values as $value) {
+                    $value = maybe_unserialize($value);
+                    add_post_meta($new_post_id, $key, $value);
+                }
+            }
+        }
+
+        // Set Language
+        self::set_item_language($new_post_id, $lang, 'post');
+        update_post_meta($new_post_id, 'yadl_lang', $lang);
+
+        return $new_post_id;
+    }
+
+    private static function duplicate_term_to_language($term_id, $lang)
+    {
+        $term = get_term($term_id, 'yadl_category');
+        if (!$term || is_wp_error($term))
+            return false;
+
+        $new_name = $term->name . ($lang ? ' (' . strtoupper($lang) . ')' : ' (Copy)');
+
+        $new_term = wp_insert_term($new_name, 'yadl_category', array(
+            'description' => $term->description,
+            'parent' => 0
+        ));
+
+        if (is_wp_error($new_term))
+            return false;
+
+        $new_term_id = $new_term['term_id'];
+
+        // Copy Meta
+        $meta = get_term_meta($term_id);
+        foreach ($meta as $key => $values) {
+            if ($key === 'yadl_lang')
+                continue;
+            foreach ($values as $value) {
+                $value = maybe_unserialize($value);
+                add_term_meta($new_term_id, $key, $value);
+            }
+        }
+
+        // Set Language
+        self::set_item_language($new_term_id, $lang, 'term');
+        update_term_meta($new_term_id, 'yadl_lang', $lang);
+
+        return $new_term_id;
+    }
+
     // --- DASHBOARD PAGE ---
     public static function render_dashboard_page()
     {
@@ -649,7 +725,7 @@ class YADL_Admin
             if (is_wp_error($result)) {
                 wp_send_json_error($result->get_error_message());
             } else {
-                wp_send_json_success($result);
+                wp_send_json_success(array('message' => __('File duplicated!', 'yet-another-download-list'), 'id' => $result));
             }
         }
         wp_send_json_error('Invalid request');
