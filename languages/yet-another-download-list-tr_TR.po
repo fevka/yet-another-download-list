@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: Yet Another Download List 1.1.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2023-10-27 12:00+0000\n"
-"PO-Revision-Date: 2025-12-19 17:55+0000\n"
+"PO-Revision-Date: 2026-01-15 10:44+0000\n"
 "Last-Translator: \n"
 "Language-Team: Turkish\n"
 "Language: tr_TR\n"
@@ -14,268 +14,439 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 "X-Loco-Version: 2.8.0; wp-6.9; php-8.3.23"
 
-# --- Admin General & CPT ---
-msgid "Downloads"
-msgstr "İndirmeler"
-
-msgid "Download"
-msgstr "İndir"
-
-msgid "Add New File"
-msgstr "Yeni Dosya Ekle"
-
-msgid "Add New Download File"
-msgstr "Yeni İndirme Dosyası Ekle"
-
-msgid "Edit File"
-msgstr "Dosyayı Düzenle"
-
-msgid "New File"
-msgstr "Yeni Dosya"
-
-msgid "All Files"
-msgstr "Tüm Dosyalar"
-
-msgid "View File"
-msgstr "Dosyayı Görüntüle"
-
-msgid "Search Files"
-msgstr "Dosya Ara"
-
-msgid "No files found"
-msgstr "Dosya bulunamadı"
-
-msgid "No files found in Trash"
-msgstr "Çöp kutusunda dosya yok"
-
-msgid "YADL Downloads"
-msgstr "YADL Dosyalar"
-
-# --- Categories ---
-msgid "Categories"
-msgstr "Kategoriler"
-
-msgid "Category"
-msgstr "Kategori"
-
-msgid "Search Categories"
-msgstr "Kategori Ara"
-
-msgid "All Categories"
-msgstr "Tüm Kategoriler"
-
-msgid "Parent Category"
-msgstr "Üst Kategori"
-
-msgid "Parent Category:"
-msgstr "Üst Kategori:"
-
-msgid "Edit Category"
-msgstr "Kategoriyi Düzenle"
-
-msgid "Update Category"
-msgstr "Kategoriyi Güncelle"
-
-msgid "Add New Category"
-msgstr "Yeni Kategori Ekle"
-
-msgid "New Category Name"
-msgstr "Yeni Kategori Adı"
-
-# --- Admin Interface ---
-msgid "Shortcode"
-msgstr "Kısa Kod"
-
-msgid "All Main Categories"
-msgstr "Tüm Ana Kategoriler"
-
-msgid "All Subcategories"
-msgstr "Tüm Alt Kategoriler"
-
-msgid "File Title"
-msgstr "Dosya Başlığı"
-
-msgid "Enter a name for the file..."
-msgstr "Dosya için bir isim girin..."
-
-msgid "File Selection"
-msgstr "Dosya Seçimi"
-
-msgid "File URL will appear here..."
-msgstr "Dosya URL'si burada görünecek..."
-
-msgid "Select File"
-msgstr "Dosya Seç"
-
-msgid "Select Category"
-msgstr "Kategori Seç"
-
-msgid "File Language"
-msgstr "Dosya Dili"
-
-msgid "Ex: English"
-msgstr "Örn: İngilizce"
-
-msgid "Publish File"
-msgstr "Dosyayı Yayınla"
-
-# --- Settings Page ---
-msgid "YADL Settings"
-msgstr "YADL Ayarları"
-
-msgid "Settings"
-msgstr "Ayarlar"
-
-msgid "YADL Configuration"
-msgstr "YADL Yapılandırması"
-
-msgid "General"
-msgstr "Genel"
-
-msgid "Appearance"
-msgstr "Görünüm"
-
-msgid "Theme Settings"
-msgstr "Tema Ayarları"
-
-msgid "Advanced"
-msgstr "Gelişmiş"
-
-msgid "Save Changes"
-msgstr "Değişiklikleri Kaydet"
-
-msgid "Show Search Bar"
-msgstr "Arama Çubuğunu Göster"
-
-msgid "Show Category Filter"
-msgstr "Kategori Filtresini Göster"
-
-msgid "Enable Animations"
-msgstr "Animasyonları Etkinleştir"
-
-msgid "Primary Color (Icon/Btn)"
-msgstr "Ana Renk (İkon/Buton)"
-
-msgid "Hover Color"
-msgstr "Hover Rengi"
-
-msgid "Button Text Color"
-msgstr "Buton Yazı Rengi"
-
-msgid "Button Text Hover Color"
-msgstr "Buton Hover Yazı Rengi"
-
-msgid "Color Transition Duration (s)"
-msgstr "Renk Geçiş Süresi (sn)"
-
-msgid "Button Lift Effect on Hover"
-msgstr "Buton Yükselme Efekti"
-
-msgid "Theme Selection"
-msgstr "Tema Seçimi"
-
+#: admin/class-yadl-settings.php:42
 msgid "Active Theme"
 msgstr "Aktif Tema"
 
-msgid "Modern Cards (Default)"
-msgstr "Modern Kartlar (Varsayılan)"
+#: includes/class-yadl-cpt.php:47
+msgid "Add New Category"
+msgstr "Yeni Kategori Ekle"
 
-msgid "Minimal List"
-msgstr "Minimal Liste"
+#: includes/class-yadl-cpt.php:17
+msgid "Add New Download File"
+msgstr "Yeni İndirme Dosyası Ekle"
 
-msgid "Corporate Table"
-msgstr "Kurumsal Tablo"
+#: includes/class-yadl-cpt.php:16 admin/class-yadl-admin.php:23
+#: admin/class-yadl-admin.php:87
+msgid "Add New File"
+msgstr "Yeni Dosya Ekle"
 
-msgid "The settings below are specific to the selected theme above."
-msgstr "Aşağıdaki ayarlar yukarıda seçilen temaya özeldir."
+#: admin/class-yadl-settings.php:227
+msgid "Advanced"
+msgstr "Gelişmiş"
 
-# --- Theme Options & Groups ---
-msgid "Card Structure & Effects"
-msgstr "KART YAPISI & EFEKTLER"
+#: includes/class-yadl-cpt.php:42
+msgid "All Categories"
+msgstr "Tüm Kategoriler"
 
-msgid "List Structure"
-msgstr "LİSTE YAPISI"
+#: includes/class-yadl-cpt.php:20
+msgid "All Files"
+msgstr "Tüm Dosyalar"
 
-msgid "Table Structure"
-msgstr "TABLO YAPISI"
+#: admin/class-yadl-admin.php:44
+msgid "All Main Categories"
+msgstr "Tüm Ana Kategoriler"
 
-msgid "Main Title Typography"
-msgstr "ANA BAŞLIK TİPOGRAFİSİ"
+#: admin/class-yadl-admin.php:59
+msgid "All Subcategories"
+msgstr "Tüm Alt Kategoriler"
 
-msgid "Subtitle (Meta) Typography"
-msgstr "ALT BİLGİ TİPOGRAFİSİ"
+#: admin/class-yadl-settings.php:225
+msgid "Appearance"
+msgstr "Görünüm"
 
-msgid "Button Style"
-msgstr "BUTON STİLİ"
+#: admin/class-yadl-settings.php
+msgid "Backup or restore your plugin configuration settings."
+msgstr "Eklenti yapılandırma ayarlarınızı yedekleyin veya geri yükleyin."
 
-# --- Specific Fields ---
-msgid "Card Border Color"
-msgstr "Kart Çerçeve Rengi"
-
-msgid "Card Shadow Opacity (0-1)"
-msgstr "Gölge Opaklığı (0-1)"
-
-msgid "Card Animation Speed (s)"
-msgstr "Hareket Hızı (sn)"
-
-msgid "List Separator Color"
-msgstr "Ayırıcı Çizgi Rengi"
-
-msgid "Even Row Background"
-msgstr "Çift Satır Arka Planı"
-
-msgid "Title Font Size (px)"
-msgstr "Başlık Boyutu (px)"
-
-msgid "Title Bold"
-msgstr "Başlık Kalın"
-
-msgid "Title Italic"
-msgstr "Başlık Eğik"
-
-msgid "Subtitle Font Size (px)"
-msgstr "Alt Yazı Boyutu (px)"
-
-msgid "Subtitle Bold"
-msgstr "Alt Yazı Kalın"
-
-msgid "Subtitle Italic"
-msgstr "Alt Yazı Eğik"
-
+#: admin/class-yadl-settings.php:68 admin/class-yadl-settings.php:99
+#: admin/class-yadl-settings.php:124
 msgid "Button Border Radius (px)"
 msgstr "Buton Ovaliği (px)"
 
-msgid "Button Padding"
-msgstr "Buton İç Boşluğu"
-
+#: admin/class-yadl-settings.php:100
 msgid "Button Border Thickness (px)"
 msgstr "Çerçeve Kalınlığı (px)"
 
+#: admin/class-yadl-settings.php:37
+msgid "Button Lift Effect on Hover"
+msgstr "Buton Yükselme Efekti"
+
+#: admin/class-yadl-settings.php:69 admin/class-yadl-settings.php:101
+#: admin/class-yadl-settings.php:125
+msgid "Button Padding"
+msgstr "Buton İç Boşluğu"
+
+#: admin/class-yadl-settings.php:67 admin/class-yadl-settings.php:98
+#: admin/class-yadl-settings.php:123
+msgid "Button Style"
+msgstr "BUTON STİLİ"
+
+#: admin/class-yadl-settings.php:34
+msgid "Button Text Color"
+msgstr "Buton Yazı Rengi"
+
+#: admin/class-yadl-settings.php:35
+msgid "Button Text Hover Color"
+msgstr "Buton Hover Yazı Rengi"
+
+#: admin/class-yadl-settings.php:52
+msgid "Card Animation Speed (s)"
+msgstr "Hareket Hızı (sn)"
+
+# --- Specific Fields ---
+#: admin/class-yadl-settings.php:50
+msgid "Card Border Color"
+msgstr "Kart Çerçeve Rengi"
+
+#: admin/class-yadl-settings.php:51
+msgid "Card Shadow Opacity (0-1)"
+msgstr "Gölge Opaklığı (0-1)"
+
+# --- Theme Options & Groups ---
+#: admin/class-yadl-settings.php:49
+msgid "Card Structure & Effects"
+msgstr "KART YAPISI & EFEKTLER"
+
+# --- Categories ---
+#: includes/class-yadl-cpt.php:39
+msgid "Categories"
+msgstr "Kategoriler"
+
+#: includes/class-yadl-cpt.php:40
+msgid "Category"
+msgstr "Kategori"
+
+#: admin/class-yadl-settings.php:36
+msgid "Color Transition Duration (s)"
+msgstr "Renk Geçiş Süresi (sn)"
+
+#: admin/class-yadl-settings.php:191
+msgid "Corporate Table"
+msgstr "Kurumsal Tablo"
+
+#: admin/class-yadl-settings.php:130
 msgid "Custom CSS Code"
 msgstr "Özel CSS Kodu"
 
-msgid "You can add your custom CSS overrides here."
-msgstr "Özel stil kodlarınızı buraya ekleyebilirsiniz."
+#: admin/class-yadl-settings.php
+msgid "Danger Zone"
+msgstr "Tehlikeli Bölge"
 
-msgid "seconds"
-msgstr "saniye"
+#: public/class-yadl-shortcode.php:152
+msgid "Download"
+msgstr "İndir"
 
-# --- Frontend ---
-msgid "Search file..."
-msgstr "Dosya ara..."
+#: admin/class-yadl-settings.php
+msgid "Download JSON"
+msgstr "JSON İndir"
 
+# --- Admin General & CPT ---
+#: includes/class-yadl-cpt.php:14
+msgid "Downloads"
+msgstr "İndirmeler"
+
+#: includes/class-yadl-cpt.php:45
+msgid "Edit Category"
+msgstr "Kategoriyi Düzenle"
+
+#: includes/class-yadl-cpt.php:18
+msgid "Edit File"
+msgstr "Dosyayı Düzenle"
+
+#: admin/class-yadl-settings.php:28
+msgid "Enable Animations"
+msgstr "Animasyonları Etkinleştir"
+
+#: admin/class-yadl-admin.php:98
+msgid "Enter a name for the file..."
+msgstr "Dosya için bir isim girin..."
+
+#: admin/class-yadl-settings.php:108
+msgid "Even Row Background"
+msgstr "Çift Satır Arka Planı"
+
+#: admin/class-yadl-admin.php:122
+msgid "Ex: English"
+msgstr "Örn: İngilizce"
+
+#: admin/class-yadl-settings.php
+msgid "Example usage:"
+msgstr "Örnek kullanım:"
+
+#: admin/class-yadl-settings.php
+msgid "Export Settings"
+msgstr "Ayarları Dışa Aktar"
+
+#: admin/class-yadl-admin.php:121
+msgid "File Language"
+msgstr "Dosya Dili"
+
+# --- Maintenance & Tools ---
+#: admin/class-yadl-settings.php
+msgid "File Maintenance"
+msgstr "Dosya Bakımı"
+
+#: public/class-yadl-shortcode.php:155
 msgid "File not found."
 msgstr "Dosya bulunamadı."
 
-# --- Security ---
-msgid "Security check failed"
-msgstr "Güvenlik kontrolü başarısız"
+#: admin/class-yadl-admin.php:102
+msgid "File Selection"
+msgstr "Dosya Seçimi"
 
-msgid "You are not allowed to edit posts."
-msgstr "Bu içeriği düzenleme yetkiniz yok."
+#: admin/class-yadl-admin.php:97
+msgid "File Title"
+msgstr "Dosya Başlığı"
 
+#: admin/class-yadl-admin.php:104
+msgid "File URL will appear here..."
+msgstr "Dosya URL'si burada görünecek..."
+
+#: admin/class-yadl-settings.php:224
+msgid "General"
+msgstr "Genel"
+
+#: admin/class-yadl-settings.php:33
+msgid "Hover Color"
+msgstr "Hover Rengi"
+
+#: admin/class-yadl-settings.php
+msgid "Import"
+msgstr "İçe Aktar"
+
+#: admin/class-yadl-settings.php
+msgid "Import Settings"
+msgstr "Ayarları İçe Aktar"
+
+#: admin/class-yadl-settings.php
+msgid "Importing content structure..."
+msgstr "İçerik yapısı içe aktarılıyor..."
+
+#: admin/class-yadl-settings.php
+msgid "Importing settings..."
+msgstr "Ayarlar içe aktarılıyor..."
+
+#: admin/class-yadl-settings.php:82
+msgid "List Separator Color"
+msgstr "Ayırıcı Çizgi Rengi"
+
+#: admin/class-yadl-settings.php:81
+msgid "List Structure"
+msgstr "LİSTE YAPISI"
+
+#: admin/class-yadl-settings.php:55 admin/class-yadl-settings.php:86
+#: admin/class-yadl-settings.php:111
+msgid "Main Title Typography"
+msgstr "ANA BAŞLIK TİPOGRAFİSİ"
+
+#: admin/class-yadl-settings.php:190
+msgid "Minimal List"
+msgstr "Minimal Liste"
+
+#: admin/class-yadl-settings.php:189
+msgid "Modern Cards (Default)"
+msgstr "Modern Kartlar (Varsayılan)"
+
+#: includes/class-yadl-cpt.php:48
+msgid "New Category Name"
+msgstr "Yeni Kategori Adı"
+
+#: includes/class-yadl-cpt.php:19
+msgid "New File"
+msgstr "Yeni Dosya"
+
+#: includes/class-yadl-cpt.php:23
+msgid "No files found"
+msgstr "Dosya bulunamadı"
+
+#: includes/class-yadl-cpt.php:24
+msgid "No files found in Trash"
+msgstr "Çöp kutusunda dosya yok"
+
+#: admin/class-yadl-admin.php:167
+msgid "No order data provided"
+msgstr "Sıralama verisi sağlanmadı"
+
+#: includes/class-yadl-cpt.php:43
+msgid "Parent Category"
+msgstr "Üst Kategori"
+
+#: includes/class-yadl-cpt.php:44
+msgid "Parent Category:"
+msgstr "Üst Kategori:"
+
+#: admin/class-yadl-admin.php:158
 msgid "Permission denied"
 msgstr "Erişim reddedildi"
 
-msgid "No order data provided"
-msgstr "Sıralama verisi sağlanmadı"
+#: admin/class-yadl-settings.php:32
+msgid "Primary Color (Icon/Btn)"
+msgstr "Ana Renk (İkon/Buton)"
+
+#: admin/class-yadl-admin.php:126
+msgid "Publish File"
+msgstr "Dosyayı Yayınla"
+
+#: admin/class-yadl-settings.php
+msgid "Reset all plugin settings to defaults. Content is safe."
+msgstr "Tüm ayarları varsayılana sıfırla. İçerik güvende kalır."
+
+#: admin/class-yadl-settings.php
+msgid "Reset All Settings"
+msgstr "Tüm Ayarları Sıfırla"
+
+#: admin/class-yadl-settings.php
+msgid "Resetting..."
+msgstr "Sıfırlanıyor..."
+
+#: admin/class-yadl-settings.php:259
+msgid "Save Changes"
+msgstr "Değişiklikleri Kaydet"
+
+#: admin/class-yadl-settings.php
+msgid "Scan & Update All Files"
+msgstr "Tüm Dosyaları Tara ve Güncelle"
+
+#: admin/class-yadl-settings.php
+msgid "Scan all files to update their size metadata automatically."
+msgstr "Dosya boyutu verilerini otomatik güncellemek için tüm dosyaları tara."
+
+#: includes/class-yadl-cpt.php:41
+msgid "Search Categories"
+msgstr "Kategori Ara"
+
+# --- Frontend ---
+#: public/class-yadl-shortcode.php:125
+msgid "Search file..."
+msgstr "Dosya ara..."
+
+#: includes/class-yadl-cpt.php:22
+msgid "Search Files"
+msgstr "Dosya Ara"
+
+#: admin/class-yadl-settings.php:205
+msgid "seconds"
+msgstr "saniye"
+
+# --- Security ---
+#: admin/class-yadl-admin.php:136
+msgid "Security check failed"
+msgstr "Güvenlik kontrolü başarısız"
+
+#: admin/class-yadl-admin.php:116
+msgid "Select Category"
+msgstr "Kategori Seç"
+
+#: admin/class-yadl-admin.php:106
+msgid "Select File"
+msgstr "Dosya Seç"
+
+#: admin/class-yadl-settings.php:14
+msgid "Settings"
+msgstr "Ayarlar"
+
+#: admin/class-yadl-settings.php
+msgid "Settings Backup"
+msgstr "Ayarlar Yedeği"
+
+# --- Admin Interface ---
+#: includes/class-yadl-cpt.php:62
+msgid "Shortcode"
+msgstr "Kısa Kod"
+
+#: admin/class-yadl-settings.php:27
+msgid "Show Category Filter"
+msgstr "Kategori Filtresini Göster"
+
+#: admin/class-yadl-settings.php:26
+msgid "Show Search Bar"
+msgstr "Arama Çubuğunu Göster"
+
+#: admin/class-yadl-settings.php:61 admin/class-yadl-settings.php:92
+#: admin/class-yadl-settings.php:117
+msgid "Subtitle (Meta) Typography"
+msgstr "ALT BİLGİ TİPOGRAFİSİ"
+
+#: admin/class-yadl-settings.php:63 admin/class-yadl-settings.php:94
+#: admin/class-yadl-settings.php:119
+msgid "Subtitle Bold"
+msgstr "Alt Yazı Kalın"
+
+#: admin/class-yadl-settings.php:62 admin/class-yadl-settings.php:93
+#: admin/class-yadl-settings.php:118
+msgid "Subtitle Font Size (px)"
+msgstr "Alt Yazı Boyutu (px)"
+
+#: admin/class-yadl-settings.php:64 admin/class-yadl-settings.php:95
+#: admin/class-yadl-settings.php:120
+msgid "Subtitle Italic"
+msgstr "Alt Yazı Eğik"
+
+#: admin/class-yadl-settings.php:107
+msgid "Table Structure"
+msgstr "TABLO YAPISI"
+
+#: admin/class-yadl-settings.php:198
+msgid "The settings below are specific to the selected theme above."
+msgstr "Aşağıdaki ayarlar yukarıda seçilen temaya özeldir."
+
+#: admin/class-yadl-settings.php:41
+msgid "Theme Selection"
+msgstr "Tema Seçimi"
+
+#: admin/class-yadl-settings.php:226
+msgid "Theme Settings"
+msgstr "Tema Ayarları"
+
+#: admin/class-yadl-settings.php:57 admin/class-yadl-settings.php:88
+#: admin/class-yadl-settings.php:113
+msgid "Title Bold"
+msgstr "Başlık Kalın"
+
+#: admin/class-yadl-settings.php:56 admin/class-yadl-settings.php:87
+#: admin/class-yadl-settings.php:112
+msgid "Title Font Size (px)"
+msgstr "Başlık Boyutu (px)"
+
+#: admin/class-yadl-settings.php:58 admin/class-yadl-settings.php:89
+#: admin/class-yadl-settings.php:114
+msgid "Title Italic"
+msgstr "Başlık Eğik"
+
+#: includes/class-yadl-cpt.php:46
+msgid "Update Category"
+msgstr "Kategoriyi Güncelle"
+
+#: includes/class-yadl-cpt.php:21
+msgid "View File"
+msgstr "Dosyayı Görüntüle"
+
+#: admin/class-yadl-settings.php:222
+msgid "YADL Configuration"
+msgstr "YADL Yapılandırması"
+
+#: includes/class-yadl-cpt.php:25
+msgid "YADL Downloads"
+msgstr "YADL Dosyalar"
+
+# --- Settings Page ---
+#: admin/class-yadl-settings.php:13
+msgid "YADL Settings"
+msgstr "YADL Ayarları"
+
+#: admin/class-yadl-admin.php:141
+msgid "You are not allowed to edit posts."
+msgstr "Bu içeriği düzenleme yetkiniz yok."
+
+#: admin/class-yadl-settings.php:208
+msgid "You can add your custom CSS overrides here."
+msgstr "Özel stil kodlarınızı buraya ekleyebilirsiniz."
+
+#: admin/class-yadl-settings.php
+msgid "Overwrite existing content"
+msgstr "Mevcut içeriğin üzerine yaz"
+
+msgid "When enabled, existing categories and files will be updated instead of skipped."
+msgstr "Etkinleştirildiğinde, mevcut kategoriler ve dosyalar atlanmak yerine güncellenecektir."
+

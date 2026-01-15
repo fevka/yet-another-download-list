@@ -61,6 +61,8 @@ class YADL_Settings
         self::add_field('btn_custom_text', __('Custom Button Text', 'yet-another-download-list'), 'text', 'yadl_sec_colors_global', 'yadl-tab-colors', 'Download');
         self::add_field('btn_text_color', __('Button Text Color', 'yet-another-download-list'), 'color', 'yadl_sec_colors_global', 'yadl-tab-colors', '#ffffff');
         self::add_field('btn_text_hover_color', __('Button Text Hover Color', 'yet-another-download-list'), 'color', 'yadl_sec_colors_global', 'yadl-tab-colors', '#ffffff');
+        self::add_field('btn_text_bold', __('Button Text Bold', 'yet-another-download-list'), 'checkbox', 'yadl_sec_colors_global', 'yadl-tab-colors', '0');
+        self::add_field('btn_text_italic', __('Button Text Italic', 'yet-another-download-list'), 'checkbox', 'yadl_sec_colors_global', 'yadl-tab-colors', '0');
         self::add_field('hover_transition', __('Color Transition Duration (s)', 'yet-another-download-list'), 'number_step', 'yadl_sec_colors_global', 'yadl-tab-colors', '0.3');
         self::add_field('enable_btn_move', __('Button Lift Effect on Hover', 'yet-another-download-list'), 'checkbox', 'yadl_sec_colors_global', 'yadl-tab-colors', '1');
 
@@ -180,6 +182,19 @@ class YADL_Settings
             default:
                 echo "<input type='text' name='$name' value='" . esc_attr($val) . "' class='regular-text yadl-input'/>";
         }
+
+        // Custom Helper for CSS
+        if ($args['id'] === 'custom_css') {
+            echo '<p class="description" style="margin-top:10px;">' .
+                __('Example usage:', 'yet-another-download-list') . '<br>' .
+                '<code style="display:block; margin-top:5px; baseground:#f0f0f1; padding:10px; border-radius:4px;">' .
+                "/* Customize list item background */\n" .
+                ".yadl-item { background-color: #f9f9f9; }\n\n" .
+                "/* Change button color */\n" .
+                ".yadl-download-button { background-color: #0073aa !important; color: #fff; }" .
+                '</code></p>';
+        }
+
         echo '</div>';
     }
 
@@ -207,32 +222,215 @@ class YADL_Settings
                     <?php settings_fields('yadl_opt_group'); ?>
 
                     <div id="yadl-tab-general" class="yadl-tab-content active">
-                        <?php do_settings_sections('yadl-tab-general'); ?></div>
+                        <?php do_settings_sections('yadl-tab-general'); ?>
+                    </div>
                     <div id="yadl-tab-colors" class="yadl-tab-content" style="display:none;">
-                        <?php do_settings_sections('yadl-tab-colors'); ?></div>
+                        <?php do_settings_sections('yadl-tab-colors'); ?>
+                    </div>
                     <div id="yadl-tab-theme" class="yadl-tab-content" style="display:none;">
                         <div class="yadl-theme-selection-area"><?php do_settings_sections('yadl-tab-theme-select'); ?></div>
                         <div id="yadl-dynamic-settings-container"><?php do_settings_sections('yadl-tab-theme-options'); ?></div>
                     </div>
                     <div id="yadl-tab-css" class="yadl-tab-content" style="display:none;">
-                        <?php do_settings_sections('yadl-tab-css'); ?></div>
+                        <?php do_settings_sections('yadl-tab-css'); ?>
+                    </div>
                     <div id="yadl-tab-tools" class="yadl-tab-content" style="display:none;">
-                        <div class="card" style="margin-top:20px; max-width:800px; padding:20px;">
-                            <h3><?php _e('File Size Scanner', 'yet-another-download-list'); ?></h3>
-                            <button type="button" id="yadl-start-scan"
-                                class="button button-primary button-large"><?php _e('Scan & Update All Files', 'yet-another-download-list'); ?></button>
-                            <div id="yadl-scan-progress" style="margin-top:20px; display:none;"><span
-                                    id="yadl-scan-status"></span></div>
+                        <!-- Tools Wrapper -->
+                        <div class="yadl-tools-wrapper">
+
+                            <!-- Card 1: File Maintenance (Scanner) -->
+                            <div class="yadl-tool-card">
+                                <div
+                                    style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+                                    <div>
+                                        <h3 style="margin:0;"><?php _e('File Maintenance', 'yet-another-download-list'); ?></h3>
+                                        <p class="description" style="margin:5px 0 0 0;">
+                                            <?php _e('Scan all files to update their size metadata automatically.', 'yet-another-download-list'); ?>
+                                        </p>
+                                    </div>
+                                    <button type="button" id="yadl-start-scan"
+                                        class="button button-primary"><?php _e('Scan & Update All Files', 'yet-another-download-list'); ?></button>
+                                </div>
+
+                                <div id="yadl-scan-progress" style="margin-top:10px; display:none;">
+                                    <div class="yadl-progress-bar-bg">
+                                        <div id="yadl-scan-bar" class="yadl-progress-bar-fill" style="width:0%"></div>
+                                    </div>
+                                    <span id="yadl-scan-status" class="yadl-status-text"></span>
+                                </div>
+                            </div>
+
+                            <!-- Card 2: Configuration Backup -->
+                            <div class="yadl-tool-card">
+                                <h3><?php _e('Settings Backup', 'yet-another-download-list'); ?></h3>
+                                <p class="description">
+                                    <?php _e('Backup or restore your plugin configuration settings.', 'yet-another-download-list'); ?>
+                                </p>
+
+                                <!-- Export -->
+                                <div class="yadl-action-row">
+                                    <strong
+                                        style="margin-right:auto;"><?php _e('Export Settings', 'yet-another-download-list'); ?></strong>
+                                    <a href="<?php echo admin_url('admin-post.php?action=yadl_export_settings'); ?>"
+                                        class="button button-primary">
+                                        <?php _e('Download JSON', 'yet-another-download-list'); ?>
+                                    </a>
+                                </div>
+
+                                <!-- Import -->
+                                <div class="yadl-action-row">
+                                    <strong
+                                        style="width:100%; display:block; margin-bottom:5px;"><?php _e('Import Settings', 'yet-another-download-list'); ?></strong>
+                                    <div class="yadl-file-input-wrapper"
+                                        style="width:100%; display:flex; align-items:center; gap:5px;">
+                                        <input type="file" id="yadl-import-settings-file" accept=".json" style="display:none;">
+                                        <!-- Filename Display (Left, Fills space) -->
+                                        <span class="yadl-file-name" id="yadl-import-settings-filename"
+                                            style="flex-grow:1; font-style:italic; color:#888; border:1px solid #ddd; background:#fff; padding:5px 10px; border-radius:4px; height:28px; line-height:28px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">No
+                                            file selected</span>
+
+                                        <!-- Select Button (Icon Only) -->
+                                        <button type="button" class="button button-primary yadl-file-label"
+                                            data-for="yadl-import-settings-file"
+                                            title="<?php esc_attr_e('Select File', 'yet-another-download-list'); ?>"
+                                            style="padding: 0 10px; display:flex; align-items:center; justify-content:center;">
+                                            <span class="dashicons dashicons-upload" style="margin:0;"></span>
+                                        </button>
+
+                                        <!-- Import Button -->
+                                        <button type="button" id="yadl-import-settings-btn"
+                                            class="button button-primary"><?php _e('Import', 'yet-another-download-list'); ?></button>
+                                    </div>
+                                    <!-- Inline Feedback -->
+                                    <div id="yadl-import-settings-progress" class="yadl-progress-container">
+                                        <div class="yadl-progress-bar-bg">
+                                            <div class="yadl-progress-bar-fill" style="width:100%"></div>
+                                        </div>
+                                        <span
+                                            class="yadl-status-text"><?php _e('Importing settings...', 'yet-another-download-list'); ?></span>
+                                    </div>
+                                    <div id="yadl-import-settings-msg" class="yadl-status-message"></div>
+                                </div>
+
+                                <!-- Reset -->
+                                <div class="yadl-action-row"
+                                    style="border-bottom:none; margin-top:20px; background:#fcf0f1; padding:15px; border-radius:4px; border:1px solid #f8d7da;">
+                                    <strong
+                                        style="color:#d63638; display:block; width:100%; margin-bottom:10px;"><?php _e('Danger Zone', 'yet-another-download-list'); ?></strong>
+                                    <div class="yadl-danger-row">
+                                        <p class="yadl-danger-description">
+                                            <?php _e('Reset all plugin settings to defaults. Content is safe.', 'yet-another-download-list'); ?>
+                                        </p>
+                                        <div class="yadl-danger-actions">
+                                            <button type="button" id="yadl-reset-settings-btn" class="button button-large">
+                                                <?php _e('Reset All Settings', 'yet-another-download-list'); ?>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <!-- Reset Inline Feedback -->
+                                    <div id="yadl-reset-settings-progress" class="yadl-progress-container">
+                                        <div class="yadl-progress-bar-bg">
+                                            <div class="yadl-progress-bar-fill" style="width:100%"></div>
+                                        </div>
+                                        <span
+                                            class="yadl-status-text"><?php _e('Resetting...', 'yet-another-download-list'); ?></span>
+                                    </div>
+                                    <div id="yadl-reset-settings-msg" class="yadl-status-message"></div>
+                                </div>
+                            </div>
+
+                            <!-- Card 3: Content Migration -->
+                            <div class="yadl-tool-card">
+                                <h3><?php _e('Content Migration', 'yet-another-download-list'); ?></h3>
+                                <p class="description">
+                                    <?php _e('Transfer categories and file metadata between sites.', 'yet-another-download-list'); ?>
+                                </p>
+
+                                <!-- Export -->
+                                <div class="yadl-action-row">
+                                    <strong
+                                        style="margin-right:auto;"><?php _e('Export Content', 'yet-another-download-list'); ?></strong>
+                                    <a href="<?php echo admin_url('admin-post.php?action=yadl_export_content'); ?>"
+                                        class="button button-primary">
+                                        <?php _e('Download JSON', 'yet-another-download-list'); ?>
+                                    </a>
+                                </div>
+
+                                <!-- Import -->
+                                <div class="yadl-action-row" style="border-bottom:none;">
+                                    <strong
+                                        style="width:100%; display:block; margin-bottom:8px;"><?php _e('Import Content', 'yet-another-download-list'); ?></strong>
+
+                                    <!-- Overwrite Option Row -->
+                                    <div
+                                        style="display:flex; align-items:center; gap:10px; margin-bottom:12px; flex-wrap:wrap;">
+                                        <strong><?php _e('Overwrite content', 'yet-another-download-list'); ?></strong>
+                                        <label class="yadl-toggle-switch">
+                                            <input type="checkbox" id="yadl-import-overwrite" value="1">
+                                            <span class="yadl-toggle-slider"></span>
+                                        </label>
+                                        <span style="font-size:12px; color:#d63638; font-weight:600;">
+                                            <?php _e('When enabled, existing categories and files will be updated instead of skipped.', 'yet-another-download-list'); ?>
+                                        </span>
+                                    </div>
+
+                                    <div class="yadl-file-input-wrapper"
+                                        style="width:100%; display:flex; align-items:center; gap:5px;">
+                                        <input type="file" id="yadl-import-content-file" accept=".json" style="display:none;">
+                                        <!-- Filename Display (Left, Fills space) -->
+                                        <span class="yadl-file-name" id="yadl-import-content-filename"
+                                            style="flex-grow:1; font-style:italic; color:#888; border:1px solid #ddd; background:#fff; padding:5px 10px; border-radius:4px; height:28px; line-height:28px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">No
+                                            file selected</span>
+
+                                        <!-- Select Button (Icon Only) -->
+                                        <button type="button" class="button button-primary yadl-file-label"
+                                            data-for="yadl-import-content-file"
+                                            title="<?php esc_attr_e('Select File', 'yet-another-download-list'); ?>"
+                                            style="padding: 0 10px; display:flex; align-items:center; justify-content:center;">
+                                            <span class="dashicons dashicons-upload" style="margin:0;"></span>
+                                        </button>
+
+                                        <button type="button" class="button button-primary" id="yadl-import-content-btn">
+                                            <?php _e('Import', 'yet-another-download-list'); ?>
+                                        </button>
+                                    </div>
+                                    <!-- Inline Feedback -->
+                                    <div id="yadl-import-content-progress" class="yadl-progress-container">
+                                        <div class="yadl-progress-bar-bg">
+                                            <div class="yadl-progress-bar-fill" style="width:100%"></div>
+                                        </div>
+                                        <span
+                                            class="yadl-status-text"><?php _e('Importing content structure...', 'yet-another-download-list'); ?></span>
+                                    </div>
+                                    <div id="yadl-import-content-msg" class="yadl-status-message"></div>
+                                </div>
+                            </div>
+
                         </div>
                     </div>
 
                     <div class="yadl-submit-area">
-                        <?php submit_button(__('Save Changes', 'yet-another-download-list'), 'primary large'); ?></div>
+                        <?php submit_button(__('Save Changes', 'yet-another-download-list'), 'primary large'); ?>
+                    </div>
                 </form>
             </div>
         </div>
         <script>
             jQuery(document).ready(function ($) {
+                // Restore saved tab on page load
+                var savedTab = localStorage.getItem('yadl_active_tab');
+                if (savedTab && $('[data-tab="' + savedTab + '"]').length) {
+                    $('.yadl-nav-tabs a').removeClass('nav-tab-active');
+                    $('[data-tab="' + savedTab + '"]').addClass('nav-tab-active');
+                    $('.yadl-tab-content').hide().removeClass('active');
+                    $('#' + savedTab).show().addClass('active');
+
+                    // Hide Save button for Tools tab
+                    if (savedTab === 'yadl-tab-tools') {
+                        $('.yadl-submit-area').hide();
+                    }
+                }
+
                 $('.yadl-nav-tabs a').click(function (e) {
                     e.preventDefault();
                     $('.yadl-nav-tabs a').removeClass('nav-tab-active');
@@ -240,7 +438,22 @@ class YADL_Settings
                     $('.yadl-tab-content').hide();
                     var activeTab = $(this).data('tab');
                     $('#' + activeTab).show();
+
+                    // Save active tab to localStorage
+                    localStorage.setItem('yadl_active_tab', activeTab);
+
+                    // Hide Save button for Tools tab
+                    if (activeTab === 'yadl-tab-tools') {
+                        $('.yadl-submit-area').hide();
+                    } else {
+                        $('.yadl-submit-area').show();
+                    }
                 });
+
+                // Initial check
+                if ($('.yadl-nav-tabs a.nav-tab-active').data('tab') === 'yadl-tab-tools') {
+                    $('.yadl-submit-area').hide();
+                }
                 $('#yadl_theme_selector').change(function () {
                     var theme = $(this).val();
                     $('.yadl-dynamic-field').closest('tr').hide();

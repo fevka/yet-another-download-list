@@ -370,3 +370,75 @@ msgstr ""
 #: admin/class-yadl-admin.php:167
 msgid "No order data provided"
 msgstr ""
+
+# --- Maintenance & Tools ---
+#: admin/class-yadl-settings.php
+msgid "File Maintenance"
+msgstr ""
+
+#: admin/class-yadl-settings.php
+msgid "Scan all files to update their size metadata automatically."
+msgstr ""
+
+#: admin/class-yadl-settings.php
+msgid "Scan & Update All Files"
+msgstr ""
+
+#: admin/class-yadl-settings.php
+msgid "Settings Backup"
+msgstr ""
+
+#: admin/class-yadl-settings.php
+msgid "Backup or restore your plugin configuration settings."
+msgstr ""
+
+#: admin/class-yadl-settings.php
+msgid "Export Settings"
+msgstr ""
+
+#: admin/class-yadl-settings.php
+msgid "Download JSON"
+msgstr ""
+
+#: admin/class-yadl-settings.php
+msgid "Import Settings"
+msgstr ""
+
+#: admin/class-yadl-settings.php
+msgid "Import"
+msgstr ""
+
+#: admin/class-yadl-settings.php
+msgid "Importing settings..."
+msgstr ""
+
+#: admin/class-yadl-settings.php
+msgid "Importing content structure..."
+msgstr ""
+
+#: admin/class-yadl-settings.php
+msgid "Reset all plugin settings to defaults. Content is safe."
+msgstr ""
+
+#: admin/class-yadl-settings.php
+msgid "Reset All Settings"
+msgstr ""
+
+#: admin/class-yadl-settings.php
+msgid "Resetting..."
+msgstr ""
+
+#: admin/class-yadl-settings.php
+msgid "Danger Zone"
+msgstr ""
+
+#: admin/class-yadl-settings.php
+msgid "Example usage:"
+msgstr ""
+
+#: admin/class-yadl-settings.php
+msgid "Overwrite existing content"
+msgstr ""
+
+msgid "When enabled, existing categories and files will be updated instead of skipped."
+msgstr ""
