@@ -84,7 +84,7 @@ jQuery(document).ready(function ($) {
                     tolerance: 'pointer',
                     placeholder: 'yadl-simple-placeholder',
                     forcePlaceholderSize: true,
-                    revert: YADL_CONFIG.SORT_REVERT_SPEED, // Smooth animation
+                    revert: false, // No animation - instant snap to position
                     start: function (e, ui) { $('body').addClass('yadl-grabbing'); },
                     stop: function (e, ui) { $('body').removeClass('yadl-grabbing'); },
                     update: function (event, ui) {
