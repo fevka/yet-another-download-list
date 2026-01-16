@@ -1,6 +1,6 @@
 # Yet Another Download List (YADL)
 
-A professional WordPress download management plugin. Categorize your files, track download counts, and create beautiful download lists.
+A professional and lightweight WordPress download management plugin. Categorize your files, track download counts automatically, and display them with beautiful responsive themes.
 
 ---
 
@@ -8,204 +8,98 @@ A professional WordPress download management plugin. Categorize your files, trac
 
 ## 🚀 Features
 
-- **Easy File Management** - Add, edit, and categorize files
-- **Download Counter** - Automatically track how many times each file is downloaded
-- **Categories** - Organize your files into categories
-- **Shortcode Support** - Easily add download lists to pages and posts
-- **Multi-language Support** - Turkish, English, German, Spanish, Dutch
-- **5 Different Themes** - Modern, Classic, Minimal, Cards, Compact
-- **Dashboard Statistics** - Most downloaded files and summary info
-- **Responsive Design** - Perfect display on all devices
+- **Easy File Management** - Add, edit, delete, and duplicate files with one click.
+- **Automatic File Size** - Plugin automatically calculates file size from the URL.
+- **Download Counter** - Real-time tracking of download numbers for every file.
+- **Category Tree** - Organize files into hierarchical categories with custom icons.
+- **Drag & Drop Ordering** - Easily sort your files and categories by dragging.
+- **Shortcode System** - Display lists anywhere using `[yadl_list]` with advanced filters.
+- **5 Premium Themes** - Modern, Classic, Minimal, Cards, and Compact styles.
+- **Multi-language** - Full support for English, Turkish, German, Spanish, and Dutch.
+- **Dashboard Review** - Quick overview of total stats, top downloads, and recent files.
 
 ---
 
 ## 📥 Installation
 
-1. Upload the plugin files to `/wp-content/plugins/yet-another-download-list/` directory
-2. Go to **Plugins** menu in WordPress admin panel
-3. Activate **Yet Another Download List** plugin
-4. **YADL** menu will appear in the left sidebar
+1. Upload the plugin folder to `/wp-content/plugins/`.
+2. Activate **Yet Another Download List** from the WordPress Plugins menu.
+3. Access the **YADL** menu from your admin sidebar.
 
 ---
 
-## 📖 User Guide
+## 📖 How to Use
 
-### Adding Files
+### Managing Files
+1. Navigate to **YADL → Files**.
+2. Click **Add New File**.
+3. Enter a **Title**, the **File URL**, and optional **Additional Info**.
+4. Select a **Category** and click **Save**.
+5. *Note: File size is calculated automatically when you save.*
 
-1. Go to **YADL → Files** menu
-2. Click **Add New File** button
-3. Fill out the form:
-   - **Title**: Display name of the file
-   - **File URL**: Full URL address of the downloadable file
-   - **File Size**: e.g., 2.5 MB, 150 KB
-   - **Category**: File category (optional)
-4. Click **Save** button
+### Managing Categories
+1. Navigate to **YADL → Categories**.
+2. Create categories with names and **Icons** (emojis supported).
+3. Use the list to manage parent/child relationships and sorting.
 
-### Adding Categories
+### Displaying Lists (Shortcode)
+Add the following to any page or post editor:
 
-1. Go to **YADL → Categories** menu
-2. Click **Add New Category** button
-3. Enter category name and icon
-4. Click **Save** button
+- **Basic List:** `[yadl_list]`
+- **By Category:** `[yadl_list category="software"]` (uses category slug)
+- **Specific Theme:** `[yadl_list theme="cards"]`
+- **Limit Items:** `[yadl_list limit="5"]`
 
-### Shortcode Usage
-
-Use shortcodes to add download lists to pages or posts:
-
-#### List All Files
-```
-[yadl_list]
-```
-
-#### List Specific Category
-```
-[yadl_list category="documents"]
-```
-
-#### Set Limit
-```
-[yadl_list limit="10"]
-```
-
-#### Select Theme
-```
-[yadl_list theme="cards"]
-```
-
-Available themes: `modern`, `classic`, `minimal`, `cards`, `compact`
-
-#### All Parameters
-```
-[yadl_list category="documents" limit="5" theme="modern" orderby="downloads" order="DESC"]
-```
-
-| Parameter | Description | Default |
-|-----------|-------------|---------|
-| `category` | Category slug | All |
-| `limit` | Number of files to display | 10 |
-| `theme` | Display theme | modern |
-| `orderby` | Sort criteria (title, date, downloads) | title |
-| `order` | Sort direction (ASC, DESC) | ASC |
+**Available Parameters:**
+| Parameter | Description | Options | Default |
+|-----------|-------------|---------|---------|
+| `theme` | Visual style | modern, classic, minimal, cards, compact | modern |
+| `category`| Filter by slug | (category slug) | all |
+| `limit` | Max items | (number) | 10 |
+| `orderby` | Sort by | title, date, downloads | title |
+| `order` | Direction | ASC, DESC | ASC |
 
 ---
 
-## ⚙️ Settings
+## ⚙️ Settings & Customization
 
-From **YADL → Settings** menu you can configure:
-
-### General Settings
-- **Default Theme**: Default appearance of download lists
-- **Files Per Page**: Number of files shown in Dashboard
-
-### Button Settings
-- **Button Text**: Download button text
-- **Button Color**: Button background color
-- **Button Text Color**: Button text color
+- **Default Theme:** Set the global style for all lists.
+- **Button Styling:** Customize "Download" button text, background color, and text color.
+- **Dashboard Management:** Reset all download statistics or clear cache from the Dashboard top actions.
 
 ---
 
-## 🎨 Themes
-
-### Modern (Default)
-Gradient background, hover effects, and modern look.
-
-### Classic
-Traditional table view, clean and simple design.
-
-### Minimal
-Very light and minimal design, fast loading.
-
-### Cards
-Card-based view, visually rich.
-
-### Compact
-Compressed view, space-saving list.
+## 🎨 Theme Preview
+- **Modern:** Sleek gradients and interactive hover states.
+- **Classic:** Professional tabular layout.
+- **Minimal:** Clean, text-focused lists.
+- **Cards:** Visual grid layout perfect for software or assets.
+- **Compact:** High-density list for large numbers of files.
 
 ---
 
-## 📊 Dashboard
-
-From **YADL → Dashboard** menu:
-
-- **Total Files**: All files in the system
-- **Category Count**: Created categories
-- **Total Downloads**: Total download count of all files
-- **Top Downloads**: List of popular files
-- **Recent Files**: Recently added files
-
----
-
-## 🔧 Quick Edit
-
-In file or category list:
-1. Hover over the relevant row
-2. Click the **Edit** icon
-3. Make changes in the modal that opens
-4. Click **Save** button
-
----
-
-## 🌐 Multi-language Support
-
-The plugin supports the following languages:
-- 🇹🇷 Turkish (tr_TR)
-- 🇺🇸 English (en_US)
-- 🇩🇪 German (de_DE)
-- 🇪🇸 Spanish (es_ES)
-- 🇳🇱 Dutch (nl_NL)
-
-The appropriate language is automatically selected based on your WordPress language settings.
-
----
-
-## 🔒 Security
-
-- All AJAX requests are protected with nonce verification
-- File operations go through permission checks
-- Prepared statements are used in SQL queries
-- User inputs are sanitized
+## 🔒 Security & Performance
+- Full **Nonce** protection for all admin actions.
+- **Sanitized** inputs and **Prepared** SQL queries.
+- **Cached** dashboard statistics for lightning-fast admin loads.
 
 ---
 
 ## 📝 FAQ
 
-### Download counter not working?
-Make sure the file URL is correct. The counter automatically increases when the download link is clicked.
+**Q: Does it support remote URLs?**
+**A:** Yes, you can use any valid public URL.
 
-### How to change category icons?
-You can enter any emoji or symbol in the icon field in the category edit screen.
+**Q: How do I duplicate a file?**
+**A:** Hover over a file in the list and click the **Duplicate** (copy) icon.
 
-### Shortcode not working?
-Make sure the plugin is active and the shortcode is written correctly.
-
-### Is file size calculated automatically?
-No, you need to enter the file size manually (e.g., 2.5 MB).
-
----
-
-## 📄 Changelog
-
-### Version 1.0.0
-- Initial release
-- File and category management
-- Download counter
-- 5 different themes
-- Multi-language support
-- Dashboard statistics
-- Shortcode system
+**Q: How can I reset the download counts?**
+**A:** Go to **YADL → Dashboard** and click the **Reset All Stats** button.
 
 ---
 
 ## 📜 License
-
-This plugin is distributed under the GPL v2 or later license.
-
-```
-Yet Another Download List is free software: you can redistribute it and/or modify
-it under the terms of the GNU General Public License as published by
-the Free Software Foundation, either version 2 of the License, or
-any later version.
-```
+GNU General Public License v2 or later.
 
 ---
 ---
@@ -213,211 +107,99 @@ any later version.
 
 # 🇹🇷 Türkçe
 
-Profesyonel bir WordPress indirme yönetimi eklentisi. Dosyalarınızı kategorize edin, indirme sayılarını takip edin ve güzel indirme listeleri oluşturun.
+Profesyonel ve hafif bir WordPress indirme yönetim eklentisi. Dosyalarınızı kategorize edin, indirme sayılarını otomatik takip edin ve şık, duyarlı temalarla sergileyin.
 
 ## 🚀 Özellikler
 
-- **Kolay Dosya Yönetimi** - Dosya ekleyin, düzenleyin ve kategorize edin
-- **İndirme Sayacı** - Her dosyanın kaç kez indirildiğini otomatik takip edin
-- **Kategoriler** - Dosyalarınızı kategorilere ayırın ve düzenli tutun
-- **Shortcode Desteği** - Sayfalara ve yazılara kolayca indirme listeleri ekleyin
-- **Çoklu Dil Desteği** - Türkçe, İngilizce, Almanca, İspanyolca, Felemenkçe
-- **5 Farklı Tema** - Modern, Classic, Minimal, Cards, Compact
-- **Dashboard İstatistikleri** - En çok indirilen dosyalar ve özet bilgiler
-- **Responsive Tasarım** - Tüm cihazlarda mükemmel görünüm
+- **Kolay Dosya Yönetimi** - Tek tıkla dosya ekleyin, düzenleyin, silin ve kopyalayın.
+- **Otomatik Dosya Boyutu** - Eklenti, URL üzerinden dosya boyutunu otomatik hesaplar.
+- **İndirme Sayacı** - Her dosya için gerçek zamanlı indirme takibi.
+- **Kategori Ağacı** - Özel ikonlarla hiyerarşik kategoriler oluşturun.
+- **Sürükle-Bırak Sıralama** - Dosya ve kategorileri sürükleyerek kolayca sıralayın.
+- **Shortcode Sistemi** - `[yadl_list]` ile gelişmiş filtreleme seçeneklerini kullanın.
+- **5 Premium Tema** - Modern, Classic, Minimal, Cards ve Compact stilleri.
+- **Çoklu Dil** - İngilizce, Türkçe, Almanca, İspanyolca ve Felemenkçe desteği.
+- **Dashboard** - Toplam istatistikler, en çok indirilenler ve son dosyalar özeti.
 
 ---
 
 ## 📥 Kurulum
 
-1. Eklenti dosyalarını `/wp-content/plugins/yet-another-download-list/` klasörüne yükleyin
-2. WordPress yönetim panelinde **Eklentiler** menüsüne gidin
-3. **Yet Another Download List** eklentisini etkinleştirin
-4. Sol menüde **YADL** menüsü görünecektir
+1. Eklenti klasörünü `/wp-content/plugins/` dizinine yükleyin.
+2. WordPress Eklentiler menüsünden **Yet Another Download List**'i etkinleştirin.
+3. Yan menüdeki **YADL** panelinden yönetime başlayın.
 
 ---
 
-## 📖 Kullanım Kılavuzu
+## 📖 Nasıl Kullanılır?
 
-### Dosya Ekleme
+### Dosyaları Yönetme
+1. **YADL → Dosyalar** menüsüne gidin.
+2. **Yeni Dosya Ekle** butonuna tıklayın.
+3. **Başlık**, **Dosya URL** ve isteğe bağlı **Ek Bilgi** alanlarını doldurun.
+4. Bir **Kategori** seçin ve **Kaydet**'e basın.
+5. *Not: Dosya boyutu, URL kaydedildiğinde otomatik hesaplanacaktır.*
 
-1. **YADL → Dosyalar** menüsüne gidin
-2. **Yeni Dosya Ekle** butonuna tıklayın
-3. Formu doldurun:
-   - **Başlık**: Dosyanın görünen adı
-   - **Dosya URL**: İndirilecek dosyanın tam URL adresi
-   - **Dosya Boyutu**: Örn: 2.5 MB, 150 KB
-   - **Kategori**: Dosyanın kategorisi (opsiyonel)
-4. **Kaydet** butonuna tıklayın
+### Kategorileri Yönetme
+1. **YADL → Kategoriler** menüsüne gidin.
+2. İsim ve **İkon** (emoji destekli) belirleyerek kategoriler oluşturun.
+3. Listeyi kullanarak alt/üst ilişkilerini ve sıralamayı yönetin.
 
-### Kategori Ekleme
+### Listeleri Görüntüleme (Shortcode)
+Herhangi bir sayfa veya yazı düzenleyicisine şunları ekleyin:
 
-1. **YADL → Kategoriler** menüsüne gidin
-2. **Yeni Kategori Ekle** butonuna tıklayın
-3. Kategori adı ve ikonunu girin
-4. **Kaydet** butonuna tıklayın
+- **Temel Liste:** `[yadl_list]`
+- **Kategoriye Göre:** `[yadl_list category="yazilim"]` (kategori kısa adını kullanır)
+- **Özel Tema:** `[yadl_list theme="cards"]`
+- **Limit Belirleme:** `[yadl_list limit="5"]`
 
-### Shortcode Kullanımı
-
-İndirme listelerini sayfalara veya yazılara eklemek için shortcode kullanın:
-
-#### Tüm Dosyaları Listele
-```
-[yadl_list]
-```
-
-#### Belirli Kategoriyi Listele
-```
-[yadl_list category="belgeler"]
-```
-
-#### Limit Belirleme
-```
-[yadl_list limit="10"]
-```
-
-#### Tema Seçimi
-```
-[yadl_list theme="cards"]
-```
-
-Kullanılabilir temalar: `modern`, `classic`, `minimal`, `cards`, `compact`
-
-#### Tüm Parametreler
-```
-[yadl_list category="belgeler" limit="5" theme="modern" orderby="downloads" order="DESC"]
-```
-
-| Parametre | Açıklama | Varsayılan |
-|-----------|----------|------------|
-| `category` | Kategori slug'ı | Tümü |
-| `limit` | Gösterilecek dosya sayısı | 10 |
-| `theme` | Görünüm teması | modern |
-| `orderby` | Sıralama kriteri (title, date, downloads) | title |
-| `order` | Sıralama yönü (ASC, DESC) | ASC |
+**Kullanılabilir Parametreler:**
+| Parametre | Açıklama | Seçenekler | Varsayılan |
+|-----------|----------|------------|------------|
+| `theme` | Görsel stil | modern, classic, minimal, cards, compact | modern |
+| `category`| Kategori adı | (slug/kısa ad) | all |
+| `limit` | Öge limit | (sayı) | 10 |
+| `orderby` | Sıralama | title, date, downloads | title |
+| `order` | Yön | ASC, DESC | ASC |
 
 ---
 
-## ⚙️ Ayarlar
+## ⚙️ Ayarlar ve Özelleştirme
 
-**YADL → Ayarlar** menüsünden şunları yapabilirsiniz:
-
-### Genel Ayarlar
-- **Varsayılan Tema**: İndirme listelerinin varsayılan görünümü
-- **Sayfa Başına Dosya**: Dashboard'da gösterilecek dosya sayısı
-
-### Buton Ayarları
-- **Buton Metni**: İndirme butonunun yazısı
-- **Buton Rengi**: Buton arka plan rengi
-- **Buton Yazı Rengi**: Buton metin rengi
+- **Varsayılan Tema:** Tüm listeler için genel stili belirleyin.
+- **Buton Tasarımı:** İndirme butonu metni, arka plan rengi ve yazı rengini özelleştirin.
+- **Veri Yönetimi:** Dashboard üzerindeki butonlarla tüm istatistikleri sıfırlayabilir veya önbelleği temizleyebilirsiniz.
 
 ---
 
-## 🎨 Temalar
-
-### Modern (Varsayılan)
-Gradient arka plan, hover efektleri ve modern görünüm.
-
-### Classic
-Geleneksel tablo görünümü, sade ve temiz tasarım.
-
-### Minimal
-Çok hafif ve minimal tasarım, hızlı yükleme.
-
-### Cards
-Kart tabanlı görünüm, görsel olarak zengin.
-
-### Compact
-Sıkıştırılmış görünüm, az yer kaplayan liste.
+## 🎨 Tema Önizleme
+- **Modern:** Şık gradyanlar ve etkileşimli efektler.
+- **Classic:** Profesyonel tablo düzeni.
+- **Minimal:** Sade, yazı odaklı listeler.
+- **Cards:** Yazılım veya varlıklar için ideal görsel kart düzeni.
+- **Compact:** Çok sayıda dosya için yer tasarrufu sağlayan liste.
 
 ---
 
-## 📊 Dashboard
-
-**YADL → Dashboard** menüsünden:
-
-- **Toplam Dosya Sayısı**: Sistemdeki tüm dosyalar
-- **Kategori Sayısı**: Oluşturulan kategoriler
-- **Toplam İndirme**: Tüm dosyaların toplam indirme sayısı
-- **En Çok İndirilenler**: Popüler dosyaların listesi
-- **Son Eklenenler**: Yeni eklenen dosyalar
-
----
-
-## 🔧 Hızlı Düzenleme
-
-Dosya veya kategori listesinde:
-1. İlgili satırın üzerine gelin
-2. **Düzenle** ikonuna tıklayın
-3. Açılan modal'da değişiklikleri yapın
-4. **Kaydet** butonuna tıklayın
-
----
-
-## 🌐 Çoklu Dil Desteği
-
-Eklenti aşağıdaki dilleri destekler:
-- 🇹🇷 Türkçe (tr_TR)
-- 🇺🇸 İngilizce (en_US)
-- 🇩🇪 Almanca (de_DE)
-- 🇪🇸 İspanyolca (es_ES)
-- 🇳🇱 Felemenkçe (nl_NL)
-
-WordPress dil ayarlarınıza göre otomatik olarak uygun dil seçilir.
-
----
-
-## 🔒 Güvenlik
-
-- Tüm AJAX istekleri nonce doğrulaması ile korunur
-- Dosya işlemleri yetki kontrolünden geçer
-- SQL sorgularında prepared statements kullanılır
-- Kullanıcı girdileri sanitize edilir
+## 🔒 Güvenlik ve Performans
+- Tüm admin işlemleri için **Nonce** koruması.
+- **Sanitize** edilmiş girdiler ve güvenli SQL sorguları.
+- Hızlı panel yüklemesi için **Önbelleğe alınmış** dashboard verileri.
 
 ---
 
 ## 📝 Sık Sorulan Sorular
 
-### İndirme sayacı çalışmıyor?
-Dosya URL'sinin doğru olduğundan emin olun. İndirme linki tıklandığında sayaç otomatik artar.
+**S: Dış URL'leri destekliyor mu?**
+**C:** Evet, herhangi bir geçerli genel URL kullanabilirsiniz.
 
-### Kategori ikonları nasıl değiştirilir?
-Kategori düzenleme ekranında ikon alanına istediğiniz emoji veya sembolü yazabilirsiniz.
+**S: Bir dosyayı nasıl kopyalarım?**
+**C:** Listedeki dosyanın üzerine gelin ve **Kopyala** (duplicate) ikonuna tıklayın.
 
-### Shortcode çalışmıyor?
-Eklentinin aktif olduğundan ve shortcode'un doğru yazıldığından emin olun.
-
-### Dosya boyutu otomatik hesaplanıyor mu?
-Hayır, dosya boyutunu manuel olarak girmeniz gerekmektedir (örn: 2.5 MB).
-
----
-
-## 📄 Değişiklik Günlüğü
-
-### Versiyon 1.0.0
-- İlk sürüm
-- Dosya ve kategori yönetimi
-- İndirme sayacı
-- 5 farklı tema
-- Çoklu dil desteği
-- Dashboard istatistikleri
-- Shortcode sistemi
-
----
-
-## 👨‍💻 Destek
-
-Sorularınız veya önerileriniz için iletişime geçebilirsiniz.
+**S: İndirme sayılarını nasıl sıfırlarım?**
+**C:** **YADL → Dashboard** menüsüne gidin ve **Tüm İstatistikleri Sıfırla** butonuna basın.
 
 ---
 
 ## 📜 Lisans
-
-Bu eklenti GPL v2 veya üzeri lisansı altında dağıtılmaktadır.
-
-```
-Yet Another Download List is free software: you can redistribute it and/or modify
-it under the terms of the GNU General Public License as published by
-the Free Software Foundation, either version 2 of the License, or
-any later version.
-```
+GNU General Public License v2 veya sonrası.
