@@ -1986,3 +1986,27 @@ a.yadl-dashboard-edit-file:focus {
 .yadl-toggle-switch input:checked+.yadl-toggle-slider:before {
     transform: translateX(14px);
 }
+
+/* DASHBOARD CHARTS */
+.yadl-dashboard-charts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+    gap: 20px;
+    margin-top: 20px;
+}
+
+.yadl-widget-card.chart-card {
+    display: block;
+    padding: 0;
+}
+
+.yadl-widget-card.chart-card .card-body {
+    padding: 20px;
+    min-height: 350px;
+    position: relative;
+}
+
+.yadl-widget-card.chart-card canvas {
+    width: 100% !important;
+    max-height: 320px;
+}

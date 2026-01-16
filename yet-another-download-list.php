@@ -22,18 +22,22 @@ require_once YADL_PATH . 'admin/class-yadl-settings.php';
 // Shortcode (Frontend) dosyasının yüklendiğinden emin oluyoruz
 require_once YADL_PATH . 'public/class-yadl-shortcode.php';
 
-class YADL_Main {
-    public static function run() {
+class YADL_Main
+{
+    public static function run()
+    {
         add_action('plugins_loaded', array(__CLASS__, 'load_textdomain'));
         // İndirme Takip Mekanizması
         add_action('init', array(__CLASS__, 'handle_download_tracking'));
     }
 
-    public static function load_textdomain() {
+    public static function load_textdomain()
+    {
         load_plugin_textdomain('yet-another-download-list', false, dirname(plugin_basename(__FILE__)) . '/languages');
     }
 
-    public static function handle_download_tracking() {
+    public static function handle_download_tracking()
+    {
         if (isset($_GET['yadl_download_id']) && !empty($_GET['yadl_download_id'])) {
             $file_id = intval($_GET['yadl_download_id']);
             $file_url = get_post_meta($file_id, '_yadl_file_url', true);
@@ -42,6 +46,10 @@ class YADL_Main {
                 // Sayacı artır ve yönlendir
                 $current_count = (int) get_post_meta($file_id, '_yadl_download_count', true);
                 update_post_meta($file_id, '_yadl_download_count', $current_count + 1);
+
+                // Clear dashboard cache so stats update immediately
+                delete_transient('yadl_dashboard_stats');
+
                 wp_redirect($file_url, 302);
                 exit;
             }

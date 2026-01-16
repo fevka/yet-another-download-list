@@ -281,12 +281,26 @@ class YADL_Admin
     {
         global $wpdb;
 
-        $total_files = wp_count_posts('yadl_download')->publish;
-        $total_cats = wp_count_terms(array('taxonomy' => 'yadl_category', 'hide_empty' => false));
+        // Performance: Cache dashboard stats for 5 minutes
+        $cached_stats = get_transient('yadl_dashboard_stats');
+        if ($cached_stats !== false) {
+            $total_files = $cached_stats['total_files'];
+            $total_cats = $cached_stats['total_cats'];
+            $total_downloads = $cached_stats['total_downloads'];
+        } else {
+            $total_files = wp_count_posts('yadl_download')->publish;
+            $total_cats = wp_count_terms(array('taxonomy' => 'yadl_category', 'hide_empty' => false));
+            $total_downloads = $wpdb->get_var("SELECT SUM(meta_value) FROM $wpdb->postmeta WHERE meta_key = '_yadl_download_count'");
+            if (!$total_downloads)
+                $total_downloads = 0;
 
-        $total_downloads = $wpdb->get_var("SELECT SUM(meta_value) FROM $wpdb->postmeta WHERE meta_key = '_yadl_download_count'");
-        if (!$total_downloads)
-            $total_downloads = 0;
+            // Cache for 5 minutes
+            set_transient('yadl_dashboard_stats', array(
+                'total_files' => $total_files,
+                'total_cats' => $total_cats,
+                'total_downloads' => $total_downloads
+            ), 5 * MINUTE_IN_SECONDS);
+        }
 
         $popular_args = array(
             'post_type' => 'yadl_download',
@@ -297,6 +311,38 @@ class YADL_Admin
             'post_status' => 'publish'
         );
         $popular_query = new WP_Query($popular_args);
+
+        // Prepare chart data for top downloads
+        $chart_labels = array();
+        $chart_data = array();
+        $chart_query = new WP_Query(array(
+            'post_type' => 'yadl_download',
+            'posts_per_page' => 8,
+            'meta_key' => '_yadl_download_count',
+            'orderby' => 'meta_value_num',
+            'order' => 'DESC',
+            'post_status' => 'publish'
+        ));
+        if ($chart_query->have_posts()) {
+            while ($chart_query->have_posts()) {
+                $chart_query->the_post();
+                $chart_labels[] = get_the_title();
+                $chart_data[] = (int) get_post_meta(get_the_ID(), '_yadl_download_count', true);
+            }
+            wp_reset_postdata();
+        }
+
+        // Prepare category distribution data
+        $cat_labels = array();
+        $cat_data = array();
+        $cat_colors = array('#4f46e5', '#06b6d4', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#6366f1');
+        $categories = get_terms(array('taxonomy' => 'yadl_category', 'hide_empty' => false));
+        if (!is_wp_error($categories) && !empty($categories)) {
+            foreach ($categories as $index => $cat) {
+                $cat_labels[] = $cat->name;
+                $cat_data[] = $cat->count;
+            }
+        }
 
         $recent_args = array(
             'post_type' => 'yadl_download',
@@ -430,11 +476,6 @@ class YADL_Admin
                 </div>
             </div>
 
-            <div style="margin-top:20px; text-align:center; color:#999; font-size:12px;">
-                <p>Yet Another Download List v<?php echo YADL_VERSION; ?> &bull; <a
-                        href="https://github.com/fevka/yet-another-download-list" target="_blank">GitHub</a></p>
-            </div>
-
             <div id="yadl-edit-modal" class="yadl-modal-overlay">
                 <div class="yadl-modal">
                     <div class="yadl-modal-header">
@@ -486,13 +527,24 @@ class YADL_Admin
         if (empty($ids))
             wp_send_json_error('No files selected');
 
+        // Security: Rate limiting - max 50 items per request
+        if (count($ids) > 50) {
+            wp_send_json_error(__('Maximum 50 files can be deleted at once.', 'yet-another-download-list'));
+        }
+
+        $deleted = 0;
         foreach ($ids as $id) {
             $id = intval($id);
             if (get_post_type($id) === 'yadl_download') {
                 wp_delete_post($id, true);
+                $deleted++;
             }
         }
-        wp_send_json_success('Files deleted');
+
+        // Clear dashboard cache after deletion
+        delete_transient('yadl_dashboard_stats');
+
+        wp_send_json_success(sprintf(__('%d files deleted', 'yet-another-download-list'), $deleted));
     }
 
     public static function ajax_add_file()
@@ -531,6 +583,8 @@ class YADL_Admin
         if (!empty($lang)) {
             self::set_item_language($post_id, $lang, 'post');
         }
+        // Clear dashboard cache after adding file
+        delete_transient('yadl_dashboard_stats');
 
         wp_send_json_success('File added successfully');
     }
@@ -695,7 +749,12 @@ class YADL_Admin
     public static function ajax_quick_save()
     {
         check_ajax_referer('yadl_manager_nonce', 'security');
+        if (!current_user_can('edit_posts'))
+            wp_send_json_error(__('Permission denied', 'yet-another-download-list'));
+
         $pid = intval($_POST['id']);
+        if ($pid <= 0 || get_post_type($pid) !== 'yadl_download')
+            wp_send_json_error(__('Invalid file ID', 'yet-another-download-list'));
         wp_update_post(array('ID' => $pid, 'post_title' => sanitize_text_field($_POST['title'])));
         $url = esc_url_raw($_POST['url']);
         update_post_meta($pid, '_yadl_file_url', $url);
@@ -916,7 +975,14 @@ class YADL_Admin
     public static function ajax_delete_category()
     {
         check_ajax_referer('yadl_manager_nonce', 'security');
-        $res = wp_delete_term(intval($_POST['id']), 'yadl_category');
+        if (!current_user_can('manage_categories'))
+            wp_send_json_error(__('Permission denied', 'yet-another-download-list'));
+
+        $term_id = intval($_POST['id']);
+        if ($term_id <= 0)
+            wp_send_json_error(__('Invalid category ID', 'yet-another-download-list'));
+
+        $res = wp_delete_term($term_id, 'yadl_category');
         if (is_wp_error($res))
             wp_send_json_error();
         wp_send_json_success();
